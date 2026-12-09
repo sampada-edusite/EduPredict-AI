@@ -73,7 +73,7 @@ def main() -> None:
         df.to_csv(config.INGESTED_FILE, index=False)
         info["n_rows"] = int(len(df))
         info["columns"] = list(df.columns)
-        INGEST_REPORT.write_text(json.dumps(info, indent=2), encoding="utf-8")
+        INGEST_REPORT.write_text(json.dumps(info, indent=2), encoding="utf-8", newline="\n")
         log.info("Ingested %d rows from source '%s'", len(df), info["source"])
         log.info("Unavailable features in this source: %s", info["unavailable_features"])
 

@@ -10,8 +10,8 @@ stages:
       nfiles: 3
     - path: data/synthetic
       hash: md5
-      md5: a9d02950af6d6c94fd8bb660142677cd.dir
-      size: 38242
+      md5: 80377be1170dfe88019d5d7f98ffa6cd.dir
+      size: 38237
       nfiles: 2
     - path: ml/mapping.py
       hash: md5
@@ -19,12 +19,12 @@ stages:
       size: 7837
     - path: ml/stages/ingest.py
       hash: md5
-      md5: 2775ae3770e5e02af6ab71fd2ed0ed03
-      size: 3701
+      md5: be3ec4e5fd35ae2610fc5b4994db9b71
+      size: 3715
     - path: ml/synthetic.py
       hash: md5
-      md5: 82747e6889d9bd300a06eb5927345110
-      size: 2189
+      md5: ac50163b8b40ee3f08b8be44b9adeb04
+      size: 2142
     params:
       params.yaml:
         data:
@@ -38,8 +38,8 @@ stages:
       size: 143245
     - path: reports/ingest_report.json
       hash: md5
-      md5: 26c9243ff131aafb061295d0d6355028
-      size: 1591
+      md5: c711215ac15de6b1ec47d283ff2686ed
+      size: 1550
   validate:
     cmd: python -m ml.stages.validate
     deps:
@@ -49,8 +49,8 @@ stages:
       size: 143245
     - path: ml/stages/validate.py
       hash: md5
-      md5: 109cf1836248ca26d3c9ee20fb5e9bdb
-      size: 1206
+      md5: 2681b5e02365fb1d3d90299e5a12cadc
+      size: 1220
     - path: ml/validation.py
       hash: md5
       md5: 14afd3c3e222e3fba47918bd5cce398f
@@ -58,8 +58,8 @@ stages:
     outs:
     - path: reports/validation_report.json
       hash: md5
-      md5: e9897fd0c64cc5f6fe11557f67ec7869
-      size: 3471
+      md5: a0e9546a8ceb85f6e34ee4aafd20175a
+      size: 3336
   preprocess:
     cmd: python -m ml.stages.preprocess
     deps:
@@ -69,12 +69,12 @@ stages:
       size: 143245
     - path: ml/stages/preprocess.py
       hash: md5
-      md5: 04b356c38252ab107ddaba5d89ef02c3
-      size: 5370
+      md5: 6228f0c8bfc8cb81e9d6dfdf1bb49ae7
+      size: 5384
     - path: reports/validation_report.json
       hash: md5
-      md5: e9897fd0c64cc5f6fe11557f67ec7869
-      size: 3471
+      md5: a0e9546a8ceb85f6e34ee4aafd20175a
+      size: 3336
     params:
       params.yaml:
         split:
@@ -95,8 +95,8 @@ stages:
       size: 114590
     - path: reports/preprocess_report.json
       hash: md5
-      md5: a280d2f6692c4cbd89b26f16ba32c43a
-      size: 1903
+      md5: ec6671050d28c547f7657220bc14d90f
+      size: 1837
   featurize:
     cmd: python -m ml.stages.featurize
     deps:
@@ -126,8 +126,8 @@ stages:
       size: 3521
     - path: ml/stages/featurize.py
       hash: md5
-      md5: c32e77540cf935f1f93758be2df1aff2
-      size: 3597
+      md5: 4d7ef7549fc76f2f81c9474580799f49
+      size: 3611
     params:
       params.yaml:
         feature_store:
@@ -139,12 +139,12 @@ stages:
       size: 20203
     - path: data/features/student_features.parquet
       hash: md5
-      md5: dca3947e693187552872f99a6de4aecf
+      md5: 520bfe1e0fe41b2a6854f6f87e84d7f4
       size: 15340
     - path: reports/feature_report.json
       hash: md5
-      md5: 251a0047dfb309126b13b6a76663ba44
-      size: 633
+      md5: 30b13bb8bc98b8ae90ccabc26c40443d
+      size: 605
   train:
     cmd: python -m ml.stages.train
     deps:
@@ -154,7 +154,7 @@ stages:
       size: 20203
     - path: data/features/student_features.parquet
       hash: md5
-      md5: dca3947e693187552872f99a6de4aecf
+      md5: 520bfe1e0fe41b2a6854f6f87e84d7f4
       size: 15340
     - path: ml/data_access.py
       hash: md5
@@ -166,8 +166,8 @@ stages:
       size: 3521
     - path: ml/stages/train.py
       hash: md5
-      md5: 42e16aacdea1cb16da46b27ec9048ad8
-      size: 9683
+      md5: 6aede27b730d82908f2e1c8ad3fa2a92
+      size: 9711
     params:
       params.yaml:
         feature_store:
@@ -190,16 +190,16 @@ stages:
       nfiles: 4
     - path: models/metadata.json
       hash: md5
-      md5: cdbb54ab4cb10f6fc134c128cc891120
-      size: 7712
+      md5: defff421638951c4a7edeff1acd3d2d1
+      size: 7428
     - path: models/model.joblib
       hash: md5
       md5: 6ef91ee6cf859cc58ddf1dff2f0b625f
       size: 56368
     - path: reports/training_report.json
       hash: md5
-      md5: b144d8e149c145ed3ac3f0b13f0a5880
-      size: 3255
+      md5: f657de19dc4b83a74f9dc277e8fe17cb
+      size: 3131
   evaluate:
     cmd: python -m ml.stages.evaluate
     deps:
@@ -209,12 +209,12 @@ stages:
       size: 20203
     - path: data/features/student_features.parquet
       hash: md5
-      md5: dca3947e693187552872f99a6de4aecf
+      md5: 520bfe1e0fe41b2a6854f6f87e84d7f4
       size: 15340
     - path: ml/stages/evaluate.py
       hash: md5
-      md5: a1d0250061838ca95e590964f0187a91
-      size: 5872
+      md5: 5b59ff8f916d308e848a804a083637a9
+      size: 5795
     - path: models/candidates
       hash: md5
       md5: 86331a1043d52f9349164de8b867864e.dir
@@ -227,27 +227,27 @@ stages:
     outs:
     - path: reports/evaluation_report.json
       hash: md5
-      md5: eecb9282a5c8a9fbf428574b81c67b7a
-      size: 8495
+      md5: a0e5c0cef30c47f575b8c329b6d53fd3
+      size: 8151
     - path: reports/metrics.json
       hash: md5
-      md5: 35cc1dab33b32f14985db843e6dbb6c4
-      size: 208
+      md5: 5fea78a0c7612803f74d43f6915453a5
+      size: 201
   register:
     cmd: python -m ml.stages.register
     deps:
     - path: ml/stages/register.py
       hash: md5
-      md5: 72458bf5719502d561dfcaa251fc7c55
-      size: 2501
+      md5: cfdbeb8c22c40927a38009685b0149ef
+      size: 4191
     - path: models/model.joblib
       hash: md5
       md5: 6ef91ee6cf859cc58ddf1dff2f0b625f
       size: 56368
     - path: reports/metrics.json
       hash: md5
-      md5: 35cc1dab33b32f14985db843e6dbb6c4
-      size: 208
+      md5: 5fea78a0c7612803f74d43f6915453a5
+      size: 201
     params:
       params.yaml:
         mlflow:
@@ -257,5 +257,5 @@ stages:
     outs:
     - path: models/registry.json
       hash: md5
-      md5: 97481fb5c9be1677830db51c4df9cc88
-      size: 305
+      md5: df528a827da66d697ce94136b3a65223
+      size: 348

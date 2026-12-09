@@ -103,7 +103,7 @@ def main() -> None:
         })
         config.PREPROCESS_REPORT.write_text(json.dumps(report, indent=2, default=lambda o: o.item()
                                                        if isinstance(o, np.generic) else str(o)),
-                                            encoding="utf-8")
+                                            encoding="utf-8", newline="\n")
         log.info("Clean rows: %d | train: %d | test: %d | %s", len(df), len(train), len(test), method)
         log.info("Outlier inspection: %s", {k: v["n_outliers"] for k, v in report["outlier_inspection"].items()})
 

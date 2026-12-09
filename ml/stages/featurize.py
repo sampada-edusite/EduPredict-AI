@@ -70,7 +70,7 @@ def main() -> None:
                 "feature_view": fs.FEATURE_VIEW, "entity": ENTITY_ID,
                 "rows_materialized": int(len(feats)), "online_check_ok": all(r["found"] for r in sample),
             })
-        config.FEATURE_REPORT.write_text(json.dumps(report, indent=2), encoding="utf-8")
+        config.FEATURE_REPORT.write_text(json.dumps(report, indent=2), encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":

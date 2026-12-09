@@ -64,7 +64,7 @@
           "std": 0.026815433772769872
         }
       },
-      "mlflow_run_id": "80f88ccdcb934c8cbb2867904a042675"
+      "mlflow_run_id": "291b01c66b724dd3aa4d98b923400e40"
     },
     "decision_tree": {
       "display_name": "Decision Tree",
@@ -94,7 +94,7 @@
           "std": 0.024500087517952317
         }
       },
-      "mlflow_run_id": "6a674b75ae3b4028a0c9c6b1939a4b9b"
+      "mlflow_run_id": "189d836aa6024eb394decc7a073f9fcd"
     },
     "random_forest": {
       "display_name": "Random Forest",
@@ -124,7 +124,7 @@
           "std": 0.04008099386611065
         }
       },
-      "mlflow_run_id": "ff308b7fee4a4700910b4e31f3688fc0"
+      "mlflow_run_id": "dfcca1fdf30b4d4cad8f36298d771218"
     },
     "knn": {
       "display_name": "K-Nearest Neighbors",
@@ -154,7 +154,7 @@
           "std": 0.05920608161797096
         }
       },
-      "mlflow_run_id": "6f5fb8d5f7044520a90cce97fa99bddf"
+      "mlflow_run_id": "e74a6cdf2cb344c7a656e4ed82b2601c"
     }
   },
   "training_rows": 835,
@@ -271,10 +271,10 @@
   "feature_source": "Feast offline store (feature view 'student_academic_features', point-in-time join)",
   "mlflow": {
     "experiment": "edupredict-student-performance",
-    "parent_run_id": "e8a7bbdbef2644db9f5f79d66be33bcc",
-    "best_candidate_run_id": "6a674b75ae3b4028a0c9c6b1939a4b9b"
+    "parent_run_id": "2573a3149e164c3d8117f8feb69f6b24",
+    "best_candidate_run_id": "189d836aa6024eb394decc7a073f9fcd"
   },
-  "trained_at": "2026-12-09T11:46:42+00:00",
+  "trained_at": "2026-12-09T12:01:04+00:00",
   "random_state": 42,
   "environment": {
     "python": "3.13.14",

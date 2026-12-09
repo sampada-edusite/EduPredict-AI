@@ -16,7 +16,7 @@ def main() -> None:
         df = pd.read_csv(config.INGESTED_FILE)
         ingest_info = json.loads(INGEST_REPORT.read_text(encoding="utf-8"))
         report = validate_frame(df, unavailable=ingest_info.get("unavailable_features", []))
-        config.VALIDATION_REPORT.write_text(json.dumps(report, indent=2), encoding="utf-8")
+        config.VALIDATION_REPORT.write_text(json.dumps(report, indent=2), encoding="utf-8", newline="\n")
         for c in report["checks"]:
             log.info("%-40s %s  %s", c["check"], "PASS" if c["passed"] else c["severity"].upper(), c["detail"])
         for w in report["warnings"]:

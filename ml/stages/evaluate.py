@@ -85,11 +85,11 @@ def main() -> None:
                        for b in range(5) if (idx == b).any()]
 
         summary = {k: final[k] for k in ("accuracy", "precision", "recall", "f1", "roc_auc", "brier_score")}
-        config.METRICS_FILE.write_text(json.dumps(summary, indent=2), encoding="utf-8")
+        config.METRICS_FILE.write_text(json.dumps(summary, indent=2), encoding="utf-8", newline="\n")
         report = {"model_name": meta["model_name"], "final_model": final, "candidates": comparison,
                   "feature_importance": importance, "importance_method": "permutation importance on test split "
                   "(mean drop in ROC-AUC over 15 shuffles)", "calibration_curve": calibration}
-        config.EVALUATION_REPORT.write_text(json.dumps(report, indent=2), encoding="utf-8")
+        config.EVALUATION_REPORT.write_text(json.dumps(report, indent=2), encoding="utf-8", newline="\n")
 
         mlflow_utils.setup()
         with mlflow.start_run(run_id=meta["mlflow"]["parent_run_id"]):

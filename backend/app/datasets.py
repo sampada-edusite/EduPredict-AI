@@ -74,4 +74,4 @@ def set_training_source(source: str, upload_file: str = "") -> None:
     text = config.PARAMS_FILE.read_text(encoding="utf-8")
     text = re.sub(r"(?m)^(  source:).*$", rf"\1 {source}", text, count=1)
     text = re.sub(r"(?m)^(  upload_file:).*$", f'\\1 "{upload_file}"', text, count=1)
-    config.PARAMS_FILE.write_text(text, encoding="utf-8")
+    config.PARAMS_FILE.write_text(text, encoding="utf-8", newline="\n")

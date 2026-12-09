@@ -104,5 +104,6 @@ stages:
     params:
       - mlflow
     outs:
-      - models/registry.json:
-          cache: false
+      # cached by DVC (not committed to Git): a fresh clone therefore re-runs registration
+      # against its own MLflow store instead of trusting a registry file from another machine
+      - models/registry.json

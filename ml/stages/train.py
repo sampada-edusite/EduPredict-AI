@@ -171,9 +171,9 @@ def main() -> None:
             "environment": {"python": platform.python_version(), "scikit_learn": sklearn.__version__,
                             "pandas": pd.__version__, "numpy": np.__version__},
         }
-        config.METADATA_FILE.write_text(json.dumps(metadata, indent=2, default=str), encoding="utf-8")
+        config.METADATA_FILE.write_text(json.dumps(metadata, indent=2, default=str), encoding="utf-8", newline="\n")
         config.TRAINING_REPORT.write_text(json.dumps({"selection_metric": metric, "best_model": best_key,
-                                                      "candidates": results}, indent=2), encoding="utf-8")
+                                                      "candidates": results}, indent=2), encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":

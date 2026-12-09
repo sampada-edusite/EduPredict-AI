@@ -50,7 +50,7 @@ def write_stage(stage: str, **fields) -> None:
     entry.update(fields)
     status[stage] = entry
     tmp = config.PIPELINE_STATUS_FILE.with_suffix(".tmp")
-    tmp.write_text(json.dumps(status, indent=2), encoding="utf-8")
+    tmp.write_text(json.dumps(status, indent=2), encoding="utf-8", newline="\n")
     tmp.replace(config.PIPELINE_STATUS_FILE)
 
 
