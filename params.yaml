@@ -1,0 +1,34 @@
+# EduPredict AI pipeline parameters (tracked by DVC: changing a value re-runs dependent stages)
+
+data:
+  # uci       -> real UCI "Student Performance" dataset (CC BY 4.0), mapped via ml/mapping.py
+  # synthetic -> clearly labelled SYNTHETIC development dataset (scripts/generate_synthetic_data.py)
+  # upload    -> a CSV uploaded through Dataset Management (set upload_file)
+  source: uci
+  upload_file: ""
+  # attendance is estimated for UCI rows from the absence count, assuming this many school days
+  uci_assumed_school_days: 180
+
+split:
+  test_size: 0.2
+  random_state: 42
+
+training:
+  cv_folds: 5
+  # metric used to pick the best model (computed with cross-validation on the training split only)
+  selection_metric: f1
+  calibration_method: sigmoid
+  models:
+    - logistic_regression
+    - decision_tree
+    - random_forest
+    - knn
+
+feature_store:
+  # when true, the training set is retrieved from the Feast offline store (point-in-time join)
+  enabled: true
+
+mlflow:
+  tracking_uri: sqlite:///mlflow.db
+  experiment_name: edupredict-student-performance
+  registered_model_name: edupredict-student-performance

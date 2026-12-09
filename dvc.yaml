@@ -1,0 +1,108 @@
+stages:
+  ingest:
+    cmd: python -m ml.stages.ingest
+    deps:
+      - ml/stages/ingest.py
+      - ml/mapping.py
+      - ml/synthetic.py
+      - data/raw/uci
+      - data/synthetic
+    params:
+      - data
+    outs:
+      - data/interim/ingested.csv
+    metrics:
+      - reports/ingest_report.json:
+          cache: false
+
+  validate:
+    cmd: python -m ml.stages.validate
+    deps:
+      - ml/stages/validate.py
+      - ml/validation.py
+      - data/interim/ingested.csv
+    metrics:
+      - reports/validation_report.json:
+          cache: false
+
+  preprocess:
+    cmd: python -m ml.stages.preprocess
+    deps:
+      - ml/stages/preprocess.py
+      - data/interim/ingested.csv
+      - reports/validation_report.json
+    params:
+      - split
+    outs:
+      - data/interim/clean.csv
+      - data/processed/train.csv
+      - data/processed/test.csv
+    metrics:
+      - reports/preprocess_report.json:
+          cache: false
+
+  featurize:
+    cmd: python -m ml.stages.featurize
+    deps:
+      - ml/stages/featurize.py
+      - ml/features.py
+      - ml/feature_store.py
+      - feature_repo/features.py
+      - feature_repo/feature_store.yaml
+      - data/processed/train.csv
+      - data/processed/test.csv
+    params:
+      - feature_store
+    outs:
+      - data/features/student_features.parquet
+      - data/features/entity_labels.parquet
+    metrics:
+      - reports/feature_report.json:
+          cache: false
+
+  train:
+    cmd: python -m ml.stages.train
+    deps:
+      - ml/stages/train.py
+      - ml/features.py
+      - ml/data_access.py
+      - data/features/student_features.parquet
+      - data/features/entity_labels.parquet
+    params:
+      - training
+      - split.random_state
+      - feature_store
+    outs:
+      - models/model.joblib
+      - models/candidates
+      - models/metadata.json:
+          cache: false
+    metrics:
+      - reports/training_report.json:
+          cache: false
+
+  evaluate:
+    cmd: python -m ml.stages.evaluate
+    deps:
+      - ml/stages/evaluate.py
+      - models/model.joblib
+      - models/candidates
+      - data/features/student_features.parquet
+      - data/features/entity_labels.parquet
+    metrics:
+      - reports/metrics.json:
+          cache: false
+      - reports/evaluation_report.json:
+          cache: false
+
+  register:
+    cmd: python -m ml.stages.register
+    deps:
+      - ml/stages/register.py
+      - models/model.joblib
+      - reports/metrics.json
+    params:
+      - mlflow
+    outs:
+      - models/registry.json:
+          cache: false

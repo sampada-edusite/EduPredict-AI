@@ -1,0 +1,42 @@
+{
+  "profile": "uci_student_performance",
+  "column_mapping": {
+    "study_hours_per_week": "studytime (band 1-4 -> band midpoint hours: 1, 3.5, 7.5, 12)",
+    "attendance_pct": "absences (100 * (1 - absences / 180), estimated)",
+    "previous_marks": "G1 (first-period grade 0-20, x5 -> percentage)",
+    "extracurricular_level": "activities (yes -> Moderate, no -> No Activity; approximation)",
+    "result": "G3 (final grade >= 10 -> Pass, otherwise At Risk)"
+  },
+  "unavailable_features": [
+    "assignments_completed_pct",
+    "sleep_hours_per_day",
+    "family_income_category"
+  ],
+  "assumptions": [
+    "Attendance is estimated from the absence count assuming 180 school days; the source does not record attendance %.",
+    "Study hours use the midpoint of UCI's weekly study-time bands.",
+    "Extracurricular level is binary in the source (yes/no).",
+    "G2 and G3 are never used as inputs (G3 defines the target, G2 is near-final)."
+  ],
+  "has_target": true,
+  "dataset": "UCI Student Performance (Cortez & Silva, 2008) - CC BY 4.0 - real, anonymised",
+  "source": "uci",
+  "files": {
+    "data\\raw\\uci\\student-mat.csv": "4dc304be95c60de6ee13fb8769469dd7",
+    "data\\raw\\uci\\student-por.csv": "973e7bacf3a16bd16e92185dfd64706b"
+  },
+  "n_rows": 1044,
+  "columns": [
+    "student_id",
+    "study_hours_per_week",
+    "attendance_pct",
+    "previous_marks",
+    "assignments_completed_pct",
+    "sleep_hours_per_day",
+    "extracurricular_level",
+    "family_income_category",
+    "result",
+    "group_key",
+    "data_source"
+  ]
+}

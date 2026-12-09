@@ -1,0 +1,9 @@
+{
+  "registered_model_name": "edupredict-student-performance",
+  "version": 2,
+  "alias": "champion",
+  "run_id": "e8a7bbdbef2644db9f5f79d66be33bcc",
+  "model_uri": "models:/edupredict-student-performance@champion",
+  "registered_at": "2026-12-09T11:47:02+00:00",
+  "model_name": "Decision Tree"
+}

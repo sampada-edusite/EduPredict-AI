@@ -1,0 +1,106 @@
+@import "tailwindcss";
+
+@theme {
+  --color-primary: #6548DF;
+  --color-primary-600: #5538cc;
+  --color-primary-700: #4529b0;
+  --color-secondary: #9279F5;
+  --color-lavender: #EFEBFF;
+  --color-lavender-2: #E4DDFE;
+  --color-canvas: #F7F6FF;
+  --color-ink: #17203B;
+  --color-ink-2: #4A5372;
+  --color-muted: #7C849E;
+  --color-line: #ECEAF6;
+  --color-success: #20A58A;
+  --color-success-soft: #E3F6F1;
+  --color-warning: #F4B84A;
+  --color-warning-soft: #FEF4E1;
+  --color-warning-ink: #8A5A00;
+  --color-risk: #E96B85;
+  --color-risk-soft: #FDECEF;
+  --color-risk-ink: #B23A55;
+  --color-card: #FFFFFF;
+
+  --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+
+  --shadow-card: 0 1px 2px rgba(23, 32, 59, 0.04), 0 4px 16px rgba(101, 72, 223, 0.06);
+  --shadow-lift: 0 2px 4px rgba(23, 32, 59, 0.05), 0 12px 32px rgba(101, 72, 223, 0.12);
+
+  --animate-fade-in: fade-in 0.25s ease-out both;
+  --animate-slide-up: slide-up 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-shimmer: shimmer 1.4s linear infinite;
+
+  @keyframes fade-in { from { opacity: 0 } to { opacity: 1 } }
+  @keyframes slide-up { from { opacity: 0; transform: translateY(8px) } to { opacity: 1; transform: none } }
+  @keyframes shimmer { 0% { background-position: -400px 0 } 100% { background-position: 400px 0 } }
+}
+
+@layer base {
+  html { -webkit-font-smoothing: antialiased; }
+  body { @apply bg-canvas text-ink font-sans; }
+  :focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; border-radius: 6px; }
+}
+
+@utility card {
+  @apply bg-card rounded-2xl border border-line shadow-[var(--shadow-card)];
+}
+
+@utility card-hover {
+  @apply transition-all duration-200 hover:shadow-[var(--shadow-lift)] hover:-translate-y-0.5;
+}
+
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all duration-150 disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap;
+}
+
+@utility btn-primary {
+  @apply btn bg-primary text-white hover:bg-primary-600 active:bg-primary-700 shadow-[0_4px_14px_rgba(101,72,223,0.35)];
+}
+
+@utility btn-secondary {
+  @apply btn bg-white text-ink border border-line hover:border-secondary hover:text-primary;
+}
+
+@utility btn-ghost {
+  @apply btn text-ink-2 hover:bg-lavender hover:text-primary;
+}
+
+@utility btn-danger {
+  @apply btn bg-risk text-white hover:bg-risk-ink;
+}
+
+@utility input {
+  @apply w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-muted transition focus:border-primary focus:ring-4 focus:ring-primary/10 outline-none;
+}
+
+@utility input-error {
+  @apply border-risk focus:border-risk focus:ring-risk/10;
+}
+
+@utility label {
+  @apply mb-1.5 flex items-center gap-1.5 text-sm font-medium text-ink-2;
+}
+
+@utility skeleton {
+  @apply rounded-lg bg-[linear-gradient(90deg,#F1EEFD_25%,#E6E0FC_37%,#F1EEFD_63%)] bg-[length:800px_100%] animate-shimmer;
+}
+
+@utility table-th {
+  @apply px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted;
+}
+
+@utility table-td {
+  @apply px-4 py-3.5 text-sm text-ink-2;
+}
+
+/* respect reduced-motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: 0.01ms !important; animation-delay: 0ms !important; transition-duration: 0.01ms !important; }
+}
+
+/* thin scrollbars */
+* { scrollbar-width: thin; scrollbar-color: #D9D2FB transparent; }
+
+/* Recharts: no focus outline box on click */
+.recharts-wrapper *:focus { outline: none; }

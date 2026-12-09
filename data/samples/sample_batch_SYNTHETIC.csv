@@ -1,0 +1,41 @@
+student_id,student_name,study_hours_per_week,attendance_pct,previous_marks,assignments_completed_pct,sleep_hours_per_day,extracurricular_level,family_income_category,data_source
+SYN-DEMO-001,Synthetic Demo Student 01,7.0,74.8,75.5,42.0,7.4,No Activity,High,SYNTHETIC
+SYN-DEMO-002,Synthetic Demo Student 02,3.3,96.2,78.2,85.9,7.1,High,Middle,SYNTHETIC
+SYN-DEMO-003,Synthetic Demo Student 03,15.1,80.0,70.9,89.9,7.2,Moderate,Middle,SYNTHETIC
+SYN-DEMO-004,Synthetic Demo Student 04,9.3,98.8,80.8,87.9,7.2,Moderate,Middle,SYNTHETIC
+SYN-DEMO-005,Synthetic Demo Student 05,9.5,74.1,57.1,100.0,7.5,Low,Low,SYNTHETIC
+SYN-DEMO-006,Synthetic Demo Student 06,15.7,82.6,53.8,93.0,7.0,High,Low,SYNTHETIC
+SYN-DEMO-007,Synthetic Demo Student 07,10.6,87.1,79.6,62.9,7.2,High,Middle,SYNTHETIC
+SYN-DEMO-008,Synthetic Demo Student 08,12.0,86.1,74.8,100.0,7.3,Moderate,Middle,SYNTHETIC
+SYN-DEMO-009,Synthetic Demo Student 09,8.8,68.4,84.9,63.3,8.1,High,Middle,SYNTHETIC
+SYN-DEMO-010,Synthetic Demo Student 10,10.3,74.7,67.2,90.6,6.4,Low,Middle,SYNTHETIC
+SYN-DEMO-011,Synthetic Demo Student 11,8.5,79.8,88.4,89.9,7.9,Low,Low,SYNTHETIC
+SYN-DEMO-012,Synthetic Demo Student 12,9.7,72.6,59.8,63.9,7.8,Moderate,Middle,SYNTHETIC
+SYN-DEMO-013,Synthetic Demo Student 13,15.1,89.5,48.1,100.0,7.1,Moderate,Low,SYNTHETIC
+SYN-DEMO-014,Synthetic Demo Student 14,7.4,88.5,33.4,83.7,6.4,No Activity,Middle,SYNTHETIC
+SYN-DEMO-015,Synthetic Demo Student 15,5.3,60.5,47.5,87.1,7.4,Low,Middle,SYNTHETIC
+SYN-DEMO-016,Synthetic Demo Student 16,5.6,62.1,76.3,67.2,8.0,No Activity,Middle,SYNTHETIC
+SYN-DEMO-017,Synthetic Demo Student 17,8.3,67.9,42.0,98.8,5.7,High,Middle,SYNTHETIC
+SYN-DEMO-018,Synthetic Demo Student 18,16.5,83.3,57.2,64.2,7.1,Low,Low,SYNTHETIC
+SYN-DEMO-019,Synthetic Demo Student 19,6.7,100.0,95.6,49.5,7.1,No Activity,Low,SYNTHETIC
+SYN-DEMO-020,Synthetic Demo Student 20,8.3,77.8,76.7,100.0,6.2,High,High,SYNTHETIC
+SYN-DEMO-021,Synthetic Demo Student 21,14.2,84.8,90.9,71.2,6.3,High,Middle,SYNTHETIC
+SYN-DEMO-022,Synthetic Demo Student 22,12.2,70.3,49.1,78.7,5.1,Moderate,High,SYNTHETIC
+SYN-DEMO-023,Synthetic Demo Student 23,6.9,70.5,27.1,100.0,5.7,Low,High,SYNTHETIC
+SYN-DEMO-024,Synthetic Demo Student 24,14.8,60.5,86.7,96.2,5.2,Moderate,Low,SYNTHETIC
+SYN-DEMO-025,Synthetic Demo Student 25,28.9,81.7,42.7,88.1,6.3,No Activity,Middle,SYNTHETIC
+SYN-DEMO-026,Synthetic Demo Student 26,33.2,92.4,65.4,95.1,6.3,No Activity,Middle,SYNTHETIC
+SYN-DEMO-027,Synthetic Demo Student 27,7.2,78.1,67.3,66.4,6.4,Low,Low,SYNTHETIC
+SYN-DEMO-028,Synthetic Demo Student 28,16.5,97.4,49.8,90.0,7.4,Low,Low,SYNTHETIC
+SYN-DEMO-029,Synthetic Demo Student 29,17.8,84.2,87.3,95.8,6.8,Moderate,High,SYNTHETIC
+SYN-DEMO-030,Synthetic Demo Student 30,10.9,81.6,87.2,90.1,6.1,No Activity,High,SYNTHETIC
+SYN-DEMO-031,Synthetic Demo Student 31,12.7,87.7,72.3,74.7,6.1,No Activity,Middle,SYNTHETIC
+SYN-DEMO-032,Synthetic Demo Student 32,8.1,87.4,63.6,18.0,5.6,Moderate,Middle,SYNTHETIC
+SYN-DEMO-033,Synthetic Demo Student 33,6.2,94.6,66.9,86.9,6.8,High,Middle,SYNTHETIC
+SYN-DEMO-034,Synthetic Demo Student 34,4.7,73.2,47.6,79.8,6.7,High,Middle,SYNTHETIC
+SYN-DEMO-035,Synthetic Demo Student 35,20.2,56.8,60.4,72.1,8.9,Moderate,Middle,SYNTHETIC
+SYN-DEMO-036,Synthetic Demo Student 36,12.5,83.3,62.4,90.4,8.8,High,Middle,SYNTHETIC
+SYN-DEMO-037,Synthetic Demo Student 37,12.0,75.3,51.2,82.3,8.8,Low,High,SYNTHETIC
+SYN-DEMO-038,Synthetic Demo Student 38,7.5,81.7,76.7,81.3,,Moderate,High,SYNTHETIC
+SYN-DEMO-039,Synthetic Demo Student 39,8.0,100.0,42.6,54.3,5.5,Low,Middle,SYNTHETIC
+SYN-DEMO-040,Synthetic Demo Student 40,13.8,69.9,57.2,54.7,7.8,Low,High,SYNTHETIC

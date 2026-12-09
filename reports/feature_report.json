@@ -1,0 +1,29 @@
+{
+  "base_features": [
+    "study_hours_per_week",
+    "attendance_pct",
+    "previous_marks",
+    "extracurricular_level"
+  ],
+  "engineered_features": {
+    "effective_study_hours": {
+      "mean": 3.803,
+      "std": 2.919,
+      "missing": 0,
+      "corr_with_at_risk": -0.094
+    },
+    "low_attendance_flag": {
+      "mean": 0.002,
+      "std": 0.049,
+      "missing": 0,
+      "corr_with_at_risk": 0.092
+    }
+  },
+  "feature_store": {
+    "enabled": true,
+    "feature_view": "student_academic_features",
+    "entity": "student_id",
+    "rows_materialized": 1044,
+    "online_check_ok": true
+  }
+}

@@ -1,0 +1,125 @@
+{
+  "selection_metric": "f1",
+  "best_model": "decision_tree",
+  "candidates": {
+    "logistic_regression": {
+      "display_name": "Logistic Regression",
+      "best_params": {
+        "C": 10.0
+      },
+      "cv": {
+        "accuracy": {
+          "mean": 0.8490828154362532,
+          "std": 0.03069980176769185
+        },
+        "precision": {
+          "mean": 0.6134621890766809,
+          "std": 0.052766311002070264
+        },
+        "recall": {
+          "mean": 0.8576576576576578,
+          "std": 0.09924640975798496
+        },
+        "f1": {
+          "mean": 0.7134381792609641,
+          "std": 0.06350366241087117
+        },
+        "roc_auc": {
+          "mean": 0.940764623579731,
+          "std": 0.026815433772769872
+        }
+      },
+      "mlflow_run_id": "80f88ccdcb934c8cbb2867904a042675"
+    },
+    "decision_tree": {
+      "display_name": "Decision Tree",
+      "best_params": {
+        "max_depth": 3,
+        "min_samples_leaf": 15
+      },
+      "cv": {
+        "accuracy": {
+          "mean": 0.8848829020100935,
+          "std": 0.044125197046451146
+        },
+        "precision": {
+          "mean": 0.7232279449260581,
+          "std": 0.10356455463063939
+        },
+        "recall": {
+          "mean": 0.8096096096096096,
+          "std": 0.049073148866824005
+        },
+        "f1": {
+          "mean": 0.760373227159744,
+          "std": 0.07283318608467938
+        },
+        "roc_auc": {
+          "mean": 0.9333353341324226,
+          "std": 0.024500087517952317
+        }
+      },
+      "mlflow_run_id": "6a674b75ae3b4028a0c9c6b1939a4b9b"
+    },
+    "random_forest": {
+      "display_name": "Random Forest",
+      "best_params": {
+        "max_depth": 8,
+        "min_samples_leaf": 5
+      },
+      "cv": {
+        "accuracy": {
+          "mean": 0.8502948492000508,
+          "std": 0.02767961179079755
+        },
+        "precision": {
+          "mean": 0.6083344967192517,
+          "std": 0.04687446422597938
+        },
+        "recall": {
+          "mean": 0.9015015015015017,
+          "std": 0.06530823889041773
+        },
+        "f1": {
+          "mean": 0.7261622200792023,
+          "std": 0.052621560312231905
+        },
+        "roc_auc": {
+          "mean": 0.9314338627843866,
+          "std": 0.04008099386611065
+        }
+      },
+      "mlflow_run_id": "ff308b7fee4a4700910b4e31f3688fc0"
+    },
+    "knn": {
+      "display_name": "K-Nearest Neighbors",
+      "best_params": {
+        "n_neighbors": 5,
+        "weights": "uniform"
+      },
+      "cv": {
+        "accuracy": {
+          "mean": 0.8741186302094606,
+          "std": 0.03933643461779968
+        },
+        "precision": {
+          "mean": 0.7711883172241228,
+          "std": 0.12270703357565366
+        },
+        "recall": {
+          "mean": 0.6243243243243244,
+          "std": 0.09299811099505542
+        },
+        "f1": {
+          "mean": 0.6862185375351327,
+          "std": 0.09320466590488949
+        },
+        "roc_auc": {
+          "mean": 0.8972830402197524,
+          "std": 0.05920608161797096
+        }
+      },
+      "mlflow_run_id": "6f5fb8d5f7044520a90cce97fa99bddf"
+    }
+  }
+}

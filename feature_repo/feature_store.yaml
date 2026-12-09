@@ -1,0 +1,10 @@
+project: edupredict
+# registry and online store live inside feature_repo/data (git-ignored, rebuilt by `dvc repro`)
+registry: data/registry.db
+provider: local
+online_store:
+  type: sqlite
+  path: data/online_store.db
+offline_store:
+  type: file
+entity_key_serialization_version: 3

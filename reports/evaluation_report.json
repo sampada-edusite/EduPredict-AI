@@ -1,0 +1,345 @@
+{
+  "model_name": "Decision Tree",
+  "final_model": {
+    "accuracy": 0.8516746411483254,
+    "precision": 0.6363636363636364,
+    "recall": 0.7608695652173914,
+    "f1": 0.693069306930693,
+    "roc_auc": 0.9203787676713789,
+    "brier_score": 0.09484768000959821,
+    "confusion_matrix": {
+      "labels": [
+        "Pass",
+        "At Risk"
+      ],
+      "matrix": [
+        [
+          143,
+          20
+        ],
+        [
+          11,
+          35
+        ]
+      ],
+      "tn": 143,
+      "fp": 20,
+      "fn": 11,
+      "tp": 35
+    },
+    "classification_report": {
+      "Pass": {
+        "precision": 0.9285714285714286,
+        "recall": 0.8773006134969326,
+        "f1-score": 0.9022082018927445,
+        "support": 163.0
+      },
+      "At Risk": {
+        "precision": 0.6363636363636364,
+        "recall": 0.7608695652173914,
+        "f1-score": 0.693069306930693,
+        "support": 46.0
+      },
+      "accuracy": 0.8516746411483254,
+      "macro avg": {
+        "precision": 0.7824675324675325,
+        "recall": 0.819085089357162,
+        "f1-score": 0.7976387544117187,
+        "support": 209.0
+      },
+      "weighted avg": {
+        "precision": 0.8642577518175605,
+        "recall": 0.8516746411483254,
+        "f1-score": 0.8561776317097093,
+        "support": 209.0
+      }
+    },
+    "test_rows": 209,
+    "test_class_distribution": {
+      "Pass": 163,
+      "At Risk": 46
+    },
+    "baseline_majority_class_accuracy": 0.7799043062200957
+  },
+  "candidates": {
+    "logistic_regression": {
+      "display_name": "Logistic Regression",
+      "cv": {
+        "accuracy": {
+          "mean": 0.8490828154362532,
+          "std": 0.03069980176769185
+        },
+        "precision": {
+          "mean": 0.6134621890766809,
+          "std": 0.052766311002070264
+        },
+        "recall": {
+          "mean": 0.8576576576576578,
+          "std": 0.09924640975798496
+        },
+        "f1": {
+          "mean": 0.7134381792609641,
+          "std": 0.06350366241087117
+        },
+        "roc_auc": {
+          "mean": 0.940764623579731,
+          "std": 0.026815433772769872
+        }
+      },
+      "test": {
+        "accuracy": 0.84688995215311,
+        "precision": 0.609375,
+        "recall": 0.8478260869565217,
+        "f1": 0.7090909090909091,
+        "roc_auc": 0.9227794078420912,
+        "brier_score": 0.10969656237352667
+      },
+      "confusion_matrix": {
+        "labels": [
+          "Pass",
+          "At Risk"
+        ],
+        "matrix": [
+          [
+            138,
+            25
+          ],
+          [
+            7,
+            39
+          ]
+        ],
+        "tn": 138,
+        "fp": 25,
+        "fn": 7,
+        "tp": 39
+      },
+      "mlflow_run_id": "80f88ccdcb934c8cbb2867904a042675",
+      "selected": false
+    },
+    "decision_tree": {
+      "display_name": "Decision Tree",
+      "cv": {
+        "accuracy": {
+          "mean": 0.8848829020100935,
+          "std": 0.044125197046451146
+        },
+        "precision": {
+          "mean": 0.7232279449260581,
+          "std": 0.10356455463063939
+        },
+        "recall": {
+          "mean": 0.8096096096096096,
+          "std": 0.049073148866824005
+        },
+        "f1": {
+          "mean": 0.760373227159744,
+          "std": 0.07283318608467938
+        },
+        "roc_auc": {
+          "mean": 0.9333353341324226,
+          "std": 0.024500087517952317
+        }
+      },
+      "test": {
+        "accuracy": 0.8516746411483254,
+        "precision": 0.6363636363636364,
+        "recall": 0.7608695652173914,
+        "f1": 0.693069306930693,
+        "roc_auc": 0.9197119231795146,
+        "brier_score": 0.11615816296874423
+      },
+      "confusion_matrix": {
+        "labels": [
+          "Pass",
+          "At Risk"
+        ],
+        "matrix": [
+          [
+            143,
+            20
+          ],
+          [
+            11,
+            35
+          ]
+        ],
+        "tn": 143,
+        "fp": 20,
+        "fn": 11,
+        "tp": 35
+      },
+      "mlflow_run_id": "6a674b75ae3b4028a0c9c6b1939a4b9b",
+      "selected": true
+    },
+    "random_forest": {
+      "display_name": "Random Forest",
+      "cv": {
+        "accuracy": {
+          "mean": 0.8502948492000508,
+          "std": 0.02767961179079755
+        },
+        "precision": {
+          "mean": 0.6083344967192517,
+          "std": 0.04687446422597938
+        },
+        "recall": {
+          "mean": 0.9015015015015017,
+          "std": 0.06530823889041773
+        },
+        "f1": {
+          "mean": 0.7261622200792023,
+          "std": 0.052621560312231905
+        },
+        "roc_auc": {
+          "mean": 0.9314338627843866,
+          "std": 0.04008099386611065
+        }
+      },
+      "test": {
+        "accuracy": 0.8373205741626795,
+        "precision": 0.5967741935483871,
+        "recall": 0.8043478260869565,
+        "f1": 0.6851851851851852,
+        "roc_auc": 0.9143771672445986,
+        "brier_score": 0.11009194316325702
+      },
+      "confusion_matrix": {
+        "labels": [
+          "Pass",
+          "At Risk"
+        ],
+        "matrix": [
+          [
+            138,
+            25
+          ],
+          [
+            9,
+            37
+          ]
+        ],
+        "tn": 138,
+        "fp": 25,
+        "fn": 9,
+        "tp": 37
+      },
+      "mlflow_run_id": "ff308b7fee4a4700910b4e31f3688fc0",
+      "selected": false
+    },
+    "knn": {
+      "display_name": "K-Nearest Neighbors",
+      "cv": {
+        "accuracy": {
+          "mean": 0.8741186302094606,
+          "std": 0.03933643461779968
+        },
+        "precision": {
+          "mean": 0.7711883172241228,
+          "std": 0.12270703357565366
+        },
+        "recall": {
+          "mean": 0.6243243243243244,
+          "std": 0.09299811099505542
+        },
+        "f1": {
+          "mean": 0.6862185375351327,
+          "std": 0.09320466590488949
+        },
+        "roc_auc": {
+          "mean": 0.8972830402197524,
+          "std": 0.05920608161797096
+        }
+      },
+      "test": {
+        "accuracy": 0.7990430622009569,
+        "precision": 0.5454545454545454,
+        "recall": 0.5217391304347826,
+        "f1": 0.5333333333333333,
+        "roc_auc": 0.8501600426780475,
+        "brier_score": 0.12593301435406698
+      },
+      "confusion_matrix": {
+        "labels": [
+          "Pass",
+          "At Risk"
+        ],
+        "matrix": [
+          [
+            143,
+            20
+          ],
+          [
+            22,
+            24
+          ]
+        ],
+        "tn": 143,
+        "fp": 20,
+        "fn": 22,
+        "tp": 24
+      },
+      "mlflow_run_id": "6f5fb8d5f7044520a90cce97fa99bddf",
+      "selected": false
+    }
+  },
+  "feature_importance": [
+    {
+      "feature": "previous_marks",
+      "label": "Previous Marks",
+      "importance": 0.40083577842980334,
+      "std": 0.055417815661907795
+    },
+    {
+      "feature": "extracurricular_level",
+      "label": "Extracurricular Activity Level",
+      "importance": 0.0,
+      "std": 0.0
+    },
+    {
+      "feature": "study_hours_per_week",
+      "label": "Study Hours Per Week",
+      "importance": -0.0013559171334578328,
+      "std": 0.0024374866424826617
+    },
+    {
+      "feature": "attendance_pct",
+      "label": "Attendance Percentage",
+      "importance": -0.002591802258380042,
+      "std": 0.004602474607812023
+    }
+  ],
+  "importance_method": "permutation importance on test split (mean drop in ROC-AUC over 15 shuffles)",
+  "calibration_curve": [
+    {
+      "bin": "0.0-0.2",
+      "mean_predicted": 0.04679137593460872,
+      "observed_rate": 0.061224489795918366,
+      "count": 147
+    },
+    {
+      "bin": "0.2-0.4",
+      "mean_predicted": 0.20983818439125,
+      "observed_rate": 0.2857142857142857,
+      "count": 7
+    },
+    {
+      "bin": "0.4-0.6",
+      "mean_predicted": 0.5602345019899345,
+      "observed_rate": 0.16666666666666666,
+      "count": 6
+    },
+    {
+      "bin": "0.6-0.8",
+      "mean_predicted": 0.6627692982924466,
+      "observed_rate": 0.5925925925925926,
+      "count": 27
+    },
+    {
+      "bin": "0.8-1.0",
+      "mean_predicted": 0.8030751848925053,
+      "observed_rate": 0.8181818181818182,
+      "count": 22
+    }
+  ]
+}

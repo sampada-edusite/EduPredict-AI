@@ -1,0 +1,6 @@
+outs:
+- md5: c1957db54e9ae22a4386b9237a708233.dir
+  size: 153419
+  nfiles: 3
+  hash: md5
+  path: uci

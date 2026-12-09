@@ -1,0 +1,29 @@
+# EduPredict AI - Python dependencies (tested with Python 3.13 on Windows 11)
+# Install:  .venv\Scripts\python -m pip install -r requirements.txt
+
+# API
+fastapi==0.166.0
+uvicorn[standard]==0.56.0
+pydantic==2.14.4
+python-multipart==0.0.34
+python-dotenv==1.2.4
+
+# ML
+scikit-learn==1.9.1
+pandas==2.3.3
+numpy==2.5.5
+joblib==1.6.0
+PyYAML==6.0.4
+pyarrow==26.0.1
+
+# MLOps
+dvc==3.67.1
+mlflow==3.18.1
+feast==0.69.0
+# 5.2.1 is pinned because Windows Smart App Control blocked the DLL of 5.3.x on the dev machine
+mmh3==5.2.1
+SQLAlchemy==2.1.10
+
+# Tests
+pytest==9.2.0
+httpx==0.29.0

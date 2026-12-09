@@ -1,0 +1,285 @@
+{
+  "model_name": "Decision Tree",
+  "model_key": "decision_tree",
+  "best_params": {
+    "max_depth": 3,
+    "min_samples_leaf": 15
+  },
+  "calibration": "CalibratedClassifierCV(method='sigmoid', 5-fold)",
+  "classes": [
+    "Pass",
+    "At Risk"
+  ],
+  "positive_class": "At Risk",
+  "decision_threshold": 0.5,
+  "features_used": [
+    "study_hours_per_week",
+    "attendance_pct",
+    "previous_marks",
+    "extracurricular_level"
+  ],
+  "features_unavailable": [
+    "assignments_completed_pct",
+    "sleep_hours_per_day",
+    "family_income_category"
+  ],
+  "engineered_features": [
+    "effective_study_hours",
+    "low_attendance_flag"
+  ],
+  "categorical_levels": {
+    "extracurricular_level": [
+      "No Activity",
+      "Low",
+      "Moderate",
+      "High"
+    ]
+  },
+  "selection_metric": "cv_f1 (positive class = At Risk)",
+  "cv_results": {
+    "logistic_regression": {
+      "display_name": "Logistic Regression",
+      "best_params": {
+        "C": 10.0
+      },
+      "cv": {
+        "accuracy": {
+          "mean": 0.8490828154362532,
+          "std": 0.03069980176769185
+        },
+        "precision": {
+          "mean": 0.6134621890766809,
+          "std": 0.052766311002070264
+        },
+        "recall": {
+          "mean": 0.8576576576576578,
+          "std": 0.09924640975798496
+        },
+        "f1": {
+          "mean": 0.7134381792609641,
+          "std": 0.06350366241087117
+        },
+        "roc_auc": {
+          "mean": 0.940764623579731,
+          "std": 0.026815433772769872
+        }
+      },
+      "mlflow_run_id": "80f88ccdcb934c8cbb2867904a042675"
+    },
+    "decision_tree": {
+      "display_name": "Decision Tree",
+      "best_params": {
+        "max_depth": 3,
+        "min_samples_leaf": 15
+      },
+      "cv": {
+        "accuracy": {
+          "mean": 0.8848829020100935,
+          "std": 0.044125197046451146
+        },
+        "precision": {
+          "mean": 0.7232279449260581,
+          "std": 0.10356455463063939
+        },
+        "recall": {
+          "mean": 0.8096096096096096,
+          "std": 0.049073148866824005
+        },
+        "f1": {
+          "mean": 0.760373227159744,
+          "std": 0.07283318608467938
+        },
+        "roc_auc": {
+          "mean": 0.9333353341324226,
+          "std": 0.024500087517952317
+        }
+      },
+      "mlflow_run_id": "6a674b75ae3b4028a0c9c6b1939a4b9b"
+    },
+    "random_forest": {
+      "display_name": "Random Forest",
+      "best_params": {
+        "max_depth": 8,
+        "min_samples_leaf": 5
+      },
+      "cv": {
+        "accuracy": {
+          "mean": 0.8502948492000508,
+          "std": 0.02767961179079755
+        },
+        "precision": {
+          "mean": 0.6083344967192517,
+          "std": 0.04687446422597938
+        },
+        "recall": {
+          "mean": 0.9015015015015017,
+          "std": 0.06530823889041773
+        },
+        "f1": {
+          "mean": 0.7261622200792023,
+          "std": 0.052621560312231905
+        },
+        "roc_auc": {
+          "mean": 0.9314338627843866,
+          "std": 0.04008099386611065
+        }
+      },
+      "mlflow_run_id": "ff308b7fee4a4700910b4e31f3688fc0"
+    },
+    "knn": {
+      "display_name": "K-Nearest Neighbors",
+      "best_params": {
+        "n_neighbors": 5,
+        "weights": "uniform"
+      },
+      "cv": {
+        "accuracy": {
+          "mean": 0.8741186302094606,
+          "std": 0.03933643461779968
+        },
+        "precision": {
+          "mean": 0.7711883172241228,
+          "std": 0.12270703357565366
+        },
+        "recall": {
+          "mean": 0.6243243243243244,
+          "std": 0.09299811099505542
+        },
+        "f1": {
+          "mean": 0.6862185375351327,
+          "std": 0.09320466590488949
+        },
+        "roc_auc": {
+          "mean": 0.8972830402197524,
+          "std": 0.05920608161797096
+        }
+      },
+      "mlflow_run_id": "6f5fb8d5f7044520a90cce97fa99bddf"
+    }
+  },
+  "training_rows": 835,
+  "training_class_distribution": {
+    "Pass": 651,
+    "At Risk": 184
+  },
+  "training_feature_stats": {
+    "study_hours_per_week": {
+      "type": "numeric",
+      "mean": 3.8922155688622753,
+      "std": 2.9701350002821765,
+      "min": 1.0,
+      "max": 12.0,
+      "median": 3.5,
+      "bin_edges": [
+        1.0,
+        3.5,
+        7.5,
+        12.0
+      ],
+      "bin_fractions": [
+        0.31137724550898205,
+        0.46467065868263474,
+        0.22395209580838324
+      ]
+    },
+    "attendance_pct": {
+      "type": "numeric",
+      "mean": 97.52562874251497,
+      "std": 3.4346051656307157,
+      "min": 58.3,
+      "max": 100.0,
+      "median": 98.9,
+      "bin_edges": [
+        58.3,
+        93.3,
+        95.6,
+        96.7,
+        97.8,
+        98.9,
+        100.0
+      ],
+      "bin_fractions": [
+        0.081437125748503,
+        0.07544910179640718,
+        0.07664670658682635,
+        0.09221556886227544,
+        0.1532934131736527,
+        0.5209580838323353
+      ]
+    },
+    "previous_marks": {
+      "type": "numeric",
+      "mean": 56.01197604790419,
+      "std": 14.754988598321447,
+      "min": 15.0,
+      "max": 95.0,
+      "median": 55.0,
+      "bin_edges": [
+        15.0,
+        35.0,
+        45.0,
+        50.0,
+        55.0,
+        60.0,
+        65.0,
+        70.0,
+        75.0,
+        95.0
+      ],
+      "bin_fractions": [
+        0.045508982035928146,
+        0.14491017964071856,
+        0.09700598802395209,
+        0.14491017964071856,
+        0.1281437125748503,
+        0.10419161676646707,
+        0.09580838323353294,
+        0.09820359281437126,
+        0.14131736526946106
+      ]
+    },
+    "extracurricular_level": {
+      "type": "categorical",
+      "fractions": {
+        "Moderate": 0.5065868263473053,
+        "No Activity": 0.4934131736526946
+      }
+    }
+  },
+  "data_source": "UCI Student Performance (Cortez & Silva, 2008) - CC BY 4.0 - real, anonymised",
+  "data_source_key": "uci",
+  "mapping": {
+    "profile": "uci_student_performance",
+    "column_mapping": {
+      "study_hours_per_week": "studytime (band 1-4 -> band midpoint hours: 1, 3.5, 7.5, 12)",
+      "attendance_pct": "absences (100 * (1 - absences / 180), estimated)",
+      "previous_marks": "G1 (first-period grade 0-20, x5 -> percentage)",
+      "extracurricular_level": "activities (yes -> Moderate, no -> No Activity; approximation)",
+      "result": "G3 (final grade >= 10 -> Pass, otherwise At Risk)"
+    },
+    "assumptions": [
+      "Attendance is estimated from the absence count assuming 180 school days; the source does not record attendance %.",
+      "Study hours use the midpoint of UCI's weekly study-time bands.",
+      "Extracurricular level is binary in the source (yes/no).",
+      "G2 and G3 are never used as inputs (G3 defines the target, G2 is near-final)."
+    ]
+  },
+  "data_files_md5": {
+    "data\\raw\\uci\\student-mat.csv": "4dc304be95c60de6ee13fb8769469dd7",
+    "data\\raw\\uci\\student-por.csv": "973e7bacf3a16bd16e92185dfd64706b"
+  },
+  "feature_source": "Feast offline store (feature view 'student_academic_features', point-in-time join)",
+  "mlflow": {
+    "experiment": "edupredict-student-performance",
+    "parent_run_id": "e8a7bbdbef2644db9f5f79d66be33bcc",
+    "best_candidate_run_id": "6a674b75ae3b4028a0c9c6b1939a4b9b"
+  },
+  "trained_at": "2026-12-09T11:46:42+00:00",
+  "random_state": 42,
+  "environment": {
+    "python": "3.13.14",
+    "scikit_learn": "1.9.1",
+    "pandas": "2.3.3",
+    "numpy": "2.5.5"
+  }
+}

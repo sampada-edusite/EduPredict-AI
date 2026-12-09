@@ -1,0 +1,136 @@
+{
+  "passed": true,
+  "n_rows": 1044,
+  "n_columns": 11,
+  "available_features": [
+    "study_hours_per_week",
+    "attendance_pct",
+    "previous_marks",
+    "extracurricular_level"
+  ],
+  "unavailable_features": [
+    "assignments_completed_pct",
+    "family_income_category",
+    "sleep_hours_per_day"
+  ],
+  "errors": [],
+  "warnings": [
+    "features unavailable in this dataset (will not be used): ['assignments_completed_pct', 'family_income_category', 'sleep_hours_per_day']"
+  ],
+  "checks": [
+    {
+      "check": "row_count",
+      "passed": true,
+      "detail": "1044 rows (minimum 50)",
+      "severity": "error"
+    },
+    {
+      "check": "required_columns",
+      "passed": true,
+      "detail": "all canonical columns present",
+      "severity": "error"
+    },
+    {
+      "check": "available_features",
+      "passed": true,
+      "detail": "4 usable features: ['study_hours_per_week', 'attendance_pct', 'previous_marks', 'extracurricular_level']",
+      "severity": "error"
+    },
+    {
+      "check": "missing_rate:study_hours_per_week",
+      "passed": true,
+      "detail": "0.0% missing",
+      "severity": "warning"
+    },
+    {
+      "check": "numeric_type:study_hours_per_week",
+      "passed": true,
+      "detail": "0 non-numeric values",
+      "severity": "error"
+    },
+    {
+      "check": "value_range:study_hours_per_week",
+      "passed": true,
+      "detail": "0 values outside [0, 80]",
+      "severity": "warning"
+    },
+    {
+      "check": "missing_rate:attendance_pct",
+      "passed": true,
+      "detail": "0.0% missing",
+      "severity": "warning"
+    },
+    {
+      "check": "numeric_type:attendance_pct",
+      "passed": true,
+      "detail": "0 non-numeric values",
+      "severity": "error"
+    },
+    {
+      "check": "value_range:attendance_pct",
+      "passed": true,
+      "detail": "0 values outside [0, 100]",
+      "severity": "warning"
+    },
+    {
+      "check": "missing_rate:previous_marks",
+      "passed": true,
+      "detail": "0.0% missing",
+      "severity": "warning"
+    },
+    {
+      "check": "numeric_type:previous_marks",
+      "passed": true,
+      "detail": "0 non-numeric values",
+      "severity": "error"
+    },
+    {
+      "check": "value_range:previous_marks",
+      "passed": true,
+      "detail": "0 values outside [0, 100]",
+      "severity": "warning"
+    },
+    {
+      "check": "missing_rate:extracurricular_level",
+      "passed": true,
+      "detail": "0.0% missing",
+      "severity": "warning"
+    },
+    {
+      "check": "allowed_categories:extracurricular_level",
+      "passed": true,
+      "detail": "ok",
+      "severity": "warning"
+    },
+    {
+      "check": "unique_student_id",
+      "passed": true,
+      "detail": "0 duplicated IDs",
+      "severity": "warning"
+    },
+    {
+      "check": "target_values",
+      "passed": true,
+      "detail": "Pass / At Risk only",
+      "severity": "error"
+    },
+    {
+      "check": "both_classes",
+      "passed": true,
+      "detail": "class counts: {'Pass': 814, 'At Risk': 230}",
+      "severity": "error"
+    },
+    {
+      "check": "class_balance",
+      "passed": true,
+      "detail": "minority class share 22.0%",
+      "severity": "warning"
+    },
+    {
+      "check": "target_missing",
+      "passed": true,
+      "detail": "0 rows without label",
+      "severity": "warning"
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "rows_in": 1044,
+  "duplicates_removed": 0,
+  "duplicate_ids_removed": 0,
+  "invalid_values_set_to_missing": {
+    "study_hours_per_week": 0,
+    "attendance_pct": 0,
+    "previous_marks": 0,
+    "assignments_completed_pct": 0,
+    "sleep_hours_per_day": 0,
+    "extracurricular_level": 0,
+    "family_income_category": 0
+  },
+  "rows_without_target_dropped": 0,
+  "missing_values": {
+    "study_hours_per_week": 0,
+    "attendance_pct": 0,
+    "previous_marks": 0,
+    "assignments_completed_pct": 1044,
+    "sleep_hours_per_day": 1044,
+    "extracurricular_level": 0,
+    "family_income_category": 1044
+  },
+  "missing_value_strategy": "numeric: median imputation, categorical: most-frequent imputation; fitted on the training split only inside the model pipeline",
+  "outlier_inspection": {
+    "study_hours_per_week": {
+      "lower_bound": -2.75,
+      "upper_bound": 7.25,
+      "n_outliers": 224,
+      "min": 1.0,
+      "max": 12.0
+    },
+    "attendance_pct": {
+      "lower_bound": 91.75,
+      "upper_bound": 104.95,
+      "n_outliers": 59,
+      "min": 58.3,
+      "max": 100.0
+    },
+    "previous_marks": {
+      "lower_bound": 15.0,
+      "upper_bound": 95.0,
+      "n_outliers": 1,
+      "min": 0.0,
+      "max": 95.0
+    }
+  },
+  "outlier_policy": "IQR outliers are reported but kept: they are valid (in-range) values and tree models are robust; impossible values were set to missing above",
+  "rows_out": 1044,
+  "class_distribution": {
+    "Pass": 814,
+    "At Risk": 230
+  },
+  "group_overlap_train_test": 0,
+  "split_method": "StratifiedGroupKFold(1 of 5 folds as test; same student never in both sets)",
+  "random_state": 42,
+  "train_rows": 835,
+  "test_rows": 209,
+  "train_class_distribution": {
+    "Pass": 651,
+    "At Risk": 184
+  },
+  "test_class_distribution": {
+    "Pass": 163,
+    "At Risk": 46
+  }
+}
