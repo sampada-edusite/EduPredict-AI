@@ -6,7 +6,7 @@ stages:
       - ml/mapping.py
       - ml/synthetic.py
       - data/raw/uci
-      - data/synthetic
+      - data/synthetic/synthetic_dev_students.csv
     params:
       - data
     outs:

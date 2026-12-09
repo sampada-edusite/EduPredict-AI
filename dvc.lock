@@ -8,11 +8,10 @@ stages:
       md5: c1957db54e9ae22a4386b9237a708233.dir
       size: 153419
       nfiles: 3
-    - path: data/synthetic
+    - path: data/synthetic/synthetic_dev_students.csv
       hash: md5
-      md5: 80377be1170dfe88019d5d7f98ffa6cd.dir
-      size: 38237
-      nfiles: 2
+      md5: c9d6b5d352a3834a1e43b8305fd3e92f
+      size: 38130
     - path: ml/mapping.py
       hash: md5
       md5: 966a98782eae6a34079d0771c6643d00
