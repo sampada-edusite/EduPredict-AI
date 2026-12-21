@@ -11,7 +11,29 @@ def _ts(ms) -> str | None:
     return datetime.fromtimestamp(ms / 1000, tz=timezone.utc).isoformat(timespec="seconds") if ms else None
 
 
+SNAPSHOT_FILE = config.ROOT / "deploy" / "model_bundle" / "experiments_snapshot.json"
+
+
+def _snapshot() -> dict | None:
+    """Production servers have no MLflow: they show the snapshot exported with the model bundle."""
+    import json
+    try:
+        data = json.loads(SNAPSHOT_FILE.read_text(encoding="utf-8"))
+    except (FileNotFoundError, json.JSONDecodeError):
+        return None
+    data["snapshot"] = True
+    data["message"] = ("Read-only snapshot of the MLflow runs, exported with the deployed model "
+                       "(MLflow itself runs only on the training machine).")
+    return data
+
+
 def compute(max_runs: int = 200) -> dict:
+    try:
+        import mlflow  # noqa: F401
+    except ImportError:
+        snap = _snapshot()
+        if snap:
+            return snap
     params = config.load_params()
     out = {"tracking_uri": config.mlflow_tracking_uri(), "ui_url": settings.MLFLOW_UI_URL,
            "experiment_name": params["mlflow"]["experiment_name"],

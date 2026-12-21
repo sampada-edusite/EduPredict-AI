@@ -1,0 +1,58 @@
+{
+  "ingest": {
+    "status": "success",
+    "started_at": "2026-12-09T12:05:32+00:00",
+    "finished_at": "2026-12-09T12:05:32+00:00",
+    "duration_seconds": 0.071,
+    "error": null,
+    "log_file": "logs\\pipeline\\ingest.log"
+  },
+  "validate": {
+    "status": "success",
+    "started_at": "2026-12-09T11:59:47+00:00",
+    "finished_at": "2026-12-09T11:59:47+00:00",
+    "duration_seconds": 0.02,
+    "error": null,
+    "log_file": "logs\\pipeline\\validate.log"
+  },
+  "preprocess": {
+    "status": "success",
+    "started_at": "2026-12-09T11:59:50+00:00",
+    "finished_at": "2026-12-09T11:59:50+00:00",
+    "duration_seconds": 0.243,
+    "error": null,
+    "log_file": "logs\\pipeline\\preprocess.log"
+  },
+  "featurize": {
+    "status": "success",
+    "started_at": "2026-12-21T13:43:10+00:00",
+    "finished_at": "2026-12-21T13:43:16+00:00",
+    "duration_seconds": 6.684,
+    "error": null,
+    "log_file": "logs\\pipeline\\featurize.log"
+  },
+  "train": {
+    "status": "success",
+    "started_at": "2026-12-21T13:43:19+00:00",
+    "finished_at": "2026-12-21T13:43:50+00:00",
+    "duration_seconds": 31.037,
+    "error": null,
+    "log_file": "logs\\pipeline\\train.log"
+  },
+  "evaluate": {
+    "status": "success",
+    "started_at": "2026-12-21T13:43:54+00:00",
+    "finished_at": "2026-12-21T13:43:59+00:00",
+    "duration_seconds": 5.322,
+    "error": null,
+    "log_file": "logs\\pipeline\\evaluate.log"
+  },
+  "register": {
+    "status": "success",
+    "started_at": "2026-12-21T13:44:02+00:00",
+    "finished_at": "2026-12-21T13:44:10+00:00",
+    "duration_seconds": 7.948,
+    "error": null,
+    "log_file": "logs\\pipeline\\register.log"
+  }
+}

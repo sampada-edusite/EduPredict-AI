@@ -1,0 +1,11 @@
+2026-12-21 19:13:54 | INFO | Stage 'evaluate' started
+2026-12-21 19:13:56 | INFO | Loaded test split: 209 rows from Feast offline store (feature view 'student_academic_features', point-in-time join)
+2026-12-21 19:13:56 | INFO | Decision threshold (tuned on training out-of-fold predictions): 0.40
+2026-12-21 19:13:56 | INFO | Final calibrated model (Logistic Regression) on test: acc=0.880 prec=0.714 rec=0.761 f1=0.737 auc=0.925 brier=0.091
+2026-12-21 19:13:56 | INFO | Majority-class baseline accuracy: 0.780
+2026-12-21 19:13:56 | INFO |   Logistic Regression    test f1=0.722 acc=0.856 (uncalibrated)
+2026-12-21 19:13:56 | INFO |   Decision Tree          test f1=0.693 acc=0.852 (uncalibrated)
+2026-12-21 19:13:56 | INFO |   Random Forest          test f1=0.727 acc=0.856 (uncalibrated)
+2026-12-21 19:13:56 | INFO |   K-Nearest Neighbors    test f1=0.659 acc=0.861 (uncalibrated)
+2026-12-21 19:13:59 | INFO | Permutation importance (ROC-AUC drop): {'previous_marks': 0.3963, 'extracurricular_level': 0.0003, 'attendance_pct': -0.0069}
+2026-12-21 19:13:59 | INFO | Stage 'evaluate' finished successfully in 5.32s

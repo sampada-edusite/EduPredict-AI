@@ -1,0 +1,16 @@
+# EduPredict AI - packages needed to SERVE the app (API + trained model) in production.
+# The full MLOps toolchain (DVC, MLflow, Feast) is in requirements.txt and is only needed to TRAIN.
+# The API imports MLflow and Feast lazily and reports them as "not available" when they are missing.
+#
+# scikit-learn must be the exact version the model was trained with (see models/metadata.json),
+# otherwise the saved pipeline may not load.
+fastapi==0.166.0
+uvicorn[standard]==0.56.0
+pydantic==2.14.4
+python-multipart==0.0.34
+python-dotenv==1.2.4
+scikit-learn==1.9.1
+pandas==2.3.3
+numpy==2.5.5
+joblib==1.6.0
+PyYAML==6.0.4

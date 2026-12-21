@@ -1,0 +1,14 @@
+2026-12-21 19:13:19 | INFO | Stage 'train' started
+2026-12-21 19:13:22 | INFO | Loaded train split: 835 rows from Feast offline store (feature view 'student_academic_features', point-in-time join)
+2026-12-21 19:13:22 | INFO | Features used: ['attendance_pct', 'previous_marks', 'extracurricular_level']
+2026-12-21 19:13:22 | INFO | Features unavailable in training data (not used): ['assignments_completed_pct', 'sleep_hours_per_day', 'family_income_category']
+2026-12-21 19:13:22 | INFO | Feature excluded by params.yaml (training.exclude_features): study_hours_per_week - UCI study time is a coarse 4-band survey answer. Given previous marks it adds no measurable signal (CV ROC-AUC 0.941 with it vs 0.939 without; fold-to-fold std 0.020), and its learned effect points the wrong way (more study -> higher risk), because students who are already struggling study more. Keeping it would make predictions contradict the app's own advice.
+2026-12-21 19:13:22 | INFO | Engineered features: []; not created: {'low_attendance_flag': 'only 2 training rows on the minority side of the 75% cut-off (minimum 20)'}
+2026-12-21 19:13:22 | INFO | Cross-validation: 5-fold x 3 repeats = 15 validation folds
+2026-12-21 19:13:30 | INFO | Logistic Regression    CV roc_auc=0.939 (+/- 0.020) | params {'C': 0.1}
+2026-12-21 19:13:33 | INFO | Decision Tree          CV roc_auc=0.934 (+/- 0.022) | params {'max_depth': 3, 'min_samples_leaf': 15}
+2026-12-21 19:13:46 | INFO | Random Forest          CV roc_auc=0.937 (+/- 0.022) | params {'max_depth': 8, 'min_samples_leaf': 10}
+2026-12-21 19:13:50 | INFO | K-Nearest Neighbors    CV roc_auc=0.934 (+/- 0.020) | params {'n_neighbors': 31, 'weights': 'uniform'}
+2026-12-21 19:13:50 | INFO | Selected best model: Logistic Regression (CV roc_auc = 0.939)
+2026-12-21 19:13:50 | INFO | Decision threshold tuned on out-of-fold training predictions: 0.40 (OOF f1 0.767; at 0.50 it would be 0.746)
+2026-12-21 19:13:50 | INFO | Stage 'train' finished successfully in 31.04s

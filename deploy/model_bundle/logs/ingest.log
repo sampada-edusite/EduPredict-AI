@@ -1,0 +1,6 @@
+2026-12-09 17:35:32 | INFO | Stage 'ingest' started
+2026-12-09 17:35:32 | INFO | Read student-mat.csv: 395 rows -> mapped with profile uci_student_performance
+2026-12-09 17:35:32 | INFO | Read student-por.csv: 649 rows -> mapped with profile uci_student_performance
+2026-12-09 17:35:32 | INFO | Ingested 1044 rows from source 'uci'
+2026-12-09 17:35:32 | INFO | Unavailable features in this source: ['assignments_completed_pct', 'sleep_hours_per_day', 'family_income_category']
+2026-12-09 17:35:32 | INFO | Stage 'ingest' finished successfully in 0.07s

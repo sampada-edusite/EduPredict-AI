@@ -26,13 +26,14 @@ export default function Experiments() {
         subtitle="Every training run is tracked in MLflow: parameters, cross-validation and test metrics, model artifacts and registered versions."
         actions={<>
           <button className="btn-secondary" onClick={() => reload()}><RefreshCw size={15} className={loading ? 'animate-spin' : ''} /> Refresh</button>
-          {data?.ui_url && <a className="btn-primary" href={data.ui_url} target="_blank" rel="noreferrer"><ExternalLink size={15} /> Open MLflow UI</a>}
+          {data?.ui_url && !data.snapshot && <a className="btn-primary" href={data.ui_url} target="_blank" rel="noreferrer"><ExternalLink size={15} /> Open MLflow UI</a>}
         </>}
       />
       {error ? <Card><ErrorState message={error} onRetry={reload} /></Card> : loading && !data ? <Card><LoadingBlock rows={6} /></Card> : !data.available ? (
         <Card><EmptyState icon={FlaskConical} title="No MLflow experiment yet" description={data.message || data.error || 'Run the pipeline to log the first experiment.'} /></Card>
       ) : (
         <>
+          {data.snapshot && <p className="mb-4 rounded-xl border border-line bg-lavender/50 px-4 py-2.5 text-xs text-ink-2" role="note">{data.message}</p>}
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
             <Card className="p-5"><p className="text-xs text-muted">Experiment</p><p className="mt-1 truncate font-semibold">{data.experiment_name}</p><p className="mt-1 truncate font-mono text-[11px] text-muted">{data.tracking_uri}</p></Card>
             <Card className="p-5"><p className="text-xs text-muted">Training sessions / total runs</p><p className="mt-1 text-2xl font-bold">{sessions.length} <span className="text-base font-medium text-muted">/ {data.runs.length}</span></p></Card>

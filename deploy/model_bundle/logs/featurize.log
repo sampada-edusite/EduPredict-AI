@@ -1,0 +1,49 @@
+2026-12-21 19:13:10 | INFO | Stage 'featurize' started
+2026-12-21 19:13:10 | INFO | Engineered features (train split): {'effective_study_hours': {'mean': 3.803, 'std': 2.919, 'missing': 0, 'corr_with_at_risk': -0.094}, 'low_attendance_flag': {'mean': 0.002, 'std': 0.049, 'missing': 0, 'corr_with_at_risk': 0.092}}
+2026-12-21 19:13:10 | INFO | Wrote 1044 feature rows to data\features\student_features.parquet
+2026-12-21 19:13:14 | INFO | feast apply:
+No project found in the repository. Using project name edupredict defined in feature_store.yaml
+Applying changes for project edupredict
+Updated feature view student_academic_features
+	batch_source: type: BATCH_FILE
+timestamp_field: "event_timestamp"
+created_timestamp_column: "created_timestamp"
+file_options {
+  uri: "<project>\\data\\features\\student_features.parquet"
+}
+data_source_class_type: "feast.infra.offline_stores.file_source.FileSource"
+name: "student_features_source"
+meta {
+  created_timestamp {
+    seconds: 1796817602
+    nanos: 391958000
+  }
+  last_updated_timestamp {
+    seconds: 1796817602
+    nanos: 391958000
+  }
+}
+ -> type: BATCH_FILE
+timestamp_field: "event_timestamp"
+created_timestamp_column: "created_timestamp"
+file_options {
+  uri: "<project>\\data\\features\\student_features.parquet"
+}
+data_source_class_type: "feast.infra.offline_stores.file_source.FileSource"
+name: "student_features_source"
+meta {
+  created_timestamp {
+    seconds: 1797860594
+    nanos: 149532000
+  }
+  last_updated_timestamp {
+    seconds: 1797860594
+    nanos: 149532000
+  }
+}
+
+
+No changes to infrastructure
+
+2026-12-21 19:13:16 | INFO | Online store check (2 students): [{'student_id': 'UCI-MAT-0002', 'study_hours_per_week': 3.5, 'attendance_pct': 97.8, 'previous_marks': 25.0, 'assignments_completed_pct': None, 'sleep_hours_per_day': None, 'extracurricular_level': 'No Activity', 'family_income_category': None, 'found': True}, {'student_id': 'UCI-MAT-0004', 'study_hours_per_week': 7.5, 'attendance_pct': 98.9, 'previous_marks': 75.0, 'assignments_completed_pct': None, 'sleep_hours_per_day': None, 'extracurricular_level': 'Moderate', 'family_income_category': None, 'found': True}]
+2026-12-21 19:13:16 | INFO | Stage 'featurize' finished successfully in 6.68s
