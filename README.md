@@ -548,6 +548,8 @@ scripts\windows\run_tests.bat
 | `503 Model is not loaded` | Run the pipeline (`run_pipeline.bat`), then *Model Monitoring → Reload model* |
 | `An Application Control policy has blocked this file` | See the Smart App Control note in §10 |
 | Blank page after an interrupted `npm run dev` | Delete `frontend\node_modules\.vite` and restart |
+| `git push` says *Permission denied to &lt;other-user&gt;* (403) | Git is signed in as another GitHub account. Put the repository owner in the URL: `git remote set-url origin https://<owner>@github.com/<owner>/<repo>.git`, then push again and sign in as that account |
+| Render site loads slowly the first time | Free instances sleep when idle; the first request wakes them (about a minute) |
 | `dvc` not recognised | Use `python -m dvc …` with `.venv\Scripts` on PATH |
 
 ## Data licence and privacy
