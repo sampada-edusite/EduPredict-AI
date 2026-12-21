@@ -26,7 +26,12 @@ def model_metrics():
             "feature_importance": evaluation["feature_importance"],
             "importance_method": evaluation.get("importance_method"),
             "calibration_curve": evaluation.get("calibration_curve", []),
-            "selection_metric": meta.get("selection_metric"),
+            "selection_metric": meta.get("selection_metric"), "cv_scheme": meta.get("cv_scheme"),
+            "decision_threshold": meta.get("decision_threshold", 0.5),
+            "threshold_tuning": meta.get("threshold_tuning"),
+            "at_default_threshold_0_5": evaluation["final_model"].get("at_default_threshold_0_5"),
+            "features_used": meta.get("features_used"), "features_excluded": meta.get("features_excluded") or {},
+            "features_unavailable": meta.get("features_unavailable") or [],
             "evaluated_on": "held-out test split (never used for training or model selection)"}
 
 
@@ -42,7 +47,9 @@ def model_info():
     if not meta:
         return {"available": False, "loaded": False, "schema": schema, "error": model_service.error}
     keep = ("model_name", "model_key", "best_params", "calibration", "classes", "positive_class",
-            "decision_threshold", "features_used", "features_unavailable", "engineered_features",
+            "decision_threshold", "threshold_tuning", "cv_scheme", "input_clipping",
+            "features_used", "features_unavailable", "features_excluded", "engineered_features",
+            "engineered_features_not_created",
             "selection_metric", "training_rows", "training_class_distribution", "data_source",
             "data_source_key", "mapping", "feature_source", "mlflow", "trained_at", "random_state",
             "environment", "data_files_md5")
@@ -141,8 +148,15 @@ def dataset_detail(dataset_id: int):
     return row
 
 
+def _require_retraining_enabled():
+    # choosing a training dataset edits params.yaml, which only makes sense where the pipeline can run
+    if not settings.ALLOW_PIPELINE_RUN:
+        raise HTTPException(403, "Retraining controls are disabled on this server (EDUPREDICT_ALLOW_PIPELINE_RUN)")
+
+
 @router.post("/datasets/{dataset_id}/activate", tags=["datasets"])
 def activate_dataset(dataset_id: int):
+    _require_retraining_enabled()
     with db.session() as conn:
         row = db.row_to_dict(conn.execute("SELECT * FROM datasets WHERE id = ?", [dataset_id]).fetchone())
     if not row:
@@ -158,6 +172,7 @@ def activate_dataset(dataset_id: int):
 
 @router.post("/datasets/activate-builtin", tags=["datasets"])
 def activate_builtin(req: ActivateBuiltin):
+    _require_retraining_enabled()
     datasets.set_training_source(req.source, "")
     return {"active_source": req.source,
             "next_step": "Run the pipeline (MLOps Pipeline page or `dvc repro`) to retrain on this dataset."}
