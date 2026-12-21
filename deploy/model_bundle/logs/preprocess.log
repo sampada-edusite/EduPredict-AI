@@ -1,0 +1,5 @@
+2026-12-09 17:29:50 | INFO | Stage 'preprocess' started
+2026-12-09 17:29:50 | INFO | Removed 0 duplicate rows and 0 rows with duplicated IDs
+2026-12-09 17:29:50 | INFO | Clean rows: 1044 | train: 835 | test: 209 | StratifiedGroupKFold(1 of 5 folds as test; same student never in both sets)
+2026-12-09 17:29:50 | INFO | Outlier inspection: {'study_hours_per_week': 224, 'attendance_pct': 59, 'previous_marks': 1}
+2026-12-09 17:29:50 | INFO | Stage 'preprocess' finished successfully in 0.24s

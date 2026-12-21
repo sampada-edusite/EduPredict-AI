@@ -1,9 +1,8 @@
 {
-  "model_name": "Decision Tree",
-  "model_key": "decision_tree",
+  "model_name": "Logistic Regression",
+  "model_key": "logistic_regression",
   "best_params": {
-    "max_depth": 3,
-    "min_samples_leaf": 15
+    "C": 0.1
   },
   "calibration": "CalibratedClassifierCV(method='sigmoid', 5-fold)",
   "classes": [
@@ -11,9 +10,106 @@
     "At Risk"
   ],
   "positive_class": "At Risk",
-  "decision_threshold": 0.5,
+  "decision_threshold": 0.4,
+  "threshold_tuning": {
+    "threshold": 0.4,
+    "metric": "f1",
+    "method": "out-of-fold predictions on the training split",
+    "oof_at_tuned_threshold": {
+      "threshold": 0.4,
+      "accuracy": 0.8982035928143712,
+      "precision": 0.7734806629834254,
+      "recall": 0.7608695652173914,
+      "f1": 0.7671232876712328
+    },
+    "oof_at_0_5": {
+      "threshold": 0.5,
+      "accuracy": 0.8934131736526946,
+      "precision": 0.7844311377245509,
+      "recall": 0.7119565217391305,
+      "f1": 0.7464387464387464
+    },
+    "curve": [
+      {
+        "threshold": 0.05,
+        "f1": 0.5634674922600619
+      },
+      {
+        "threshold": 0.1,
+        "f1": 0.6415770609318996
+      },
+      {
+        "threshold": 0.15,
+        "f1": 0.6447876447876448
+      },
+      {
+        "threshold": 0.2,
+        "f1": 0.7130044843049327
+      },
+      {
+        "threshold": 0.25,
+        "f1": 0.7188940092165899
+      },
+      {
+        "threshold": 0.3,
+        "f1": 0.7338129496402878
+      },
+      {
+        "threshold": 0.35,
+        "f1": 0.7305699481865285
+      },
+      {
+        "threshold": 0.4,
+        "f1": 0.7671232876712328
+      },
+      {
+        "threshold": 0.45,
+        "f1": 0.7597765363128491
+      },
+      {
+        "threshold": 0.5,
+        "f1": 0.7464387464387464
+      },
+      {
+        "threshold": 0.55,
+        "f1": 0.7002967359050445
+      },
+      {
+        "threshold": 0.6,
+        "f1": 0.6819672131147541
+      },
+      {
+        "threshold": 0.65,
+        "f1": 0.6530612244897959
+      },
+      {
+        "threshold": 0.7,
+        "f1": 0.643598615916955
+      },
+      {
+        "threshold": 0.75,
+        "f1": 0.60431654676259
+      },
+      {
+        "threshold": 0.8,
+        "f1": 0.45528455284552843
+      },
+      {
+        "threshold": 0.85,
+        "f1": 0.38095238095238093
+      },
+      {
+        "threshold": 0.9,
+        "f1": 0.22857142857142856
+      },
+      {
+        "threshold": 0.95,
+        "f1": 0.11282051282051282
+      }
+    ]
+  },
+  "cv_scheme": "5-fold x 3 repeats (group-aware stratified), training split only",
   "features_used": [
-    "study_hours_per_week",
     "attendance_pct",
     "previous_marks",
     "extracurricular_level"
@@ -23,10 +119,14 @@
     "sleep_hours_per_day",
     "family_income_category"
   ],
-  "engineered_features": [
-    "effective_study_hours",
-    "low_attendance_flag"
-  ],
+  "features_excluded": {
+    "study_hours_per_week": "UCI study time is a coarse 4-band survey answer. Given previous marks it adds no measurable signal (CV ROC-AUC 0.941 with it vs 0.939 without; fold-to-fold std 0.020), and its learned effect points the wrong way (more study -> higher risk), because students who are already struggling study more. Keeping it would make predictions contradict the app's own advice."
+  },
+  "engineered_features": [],
+  "engineered_features_not_created": {
+    "low_attendance_flag": "only 2 training rows on the minority side of the 75% cut-off (minimum 20)"
+  },
+  "input_clipping": "numeric inputs are clipped to the min-max range of the training data before prediction (no extrapolation)",
   "categorical_levels": {
     "extracurricular_level": [
       "No Activity",
@@ -35,36 +135,36 @@
       "High"
     ]
   },
-  "selection_metric": "cv_f1 (positive class = At Risk)",
+  "selection_metric": "cv_roc_auc (positive class = At Risk)",
   "cv_results": {
     "logistic_regression": {
       "display_name": "Logistic Regression",
       "best_params": {
-        "C": 10.0
+        "C": 0.1
       },
       "cv": {
         "accuracy": {
-          "mean": 0.8490828154362532,
-          "std": 0.03069980176769185
+          "mean": 0.8538743511256316,
+          "std": 0.0227183109998431
         },
         "precision": {
-          "mean": 0.6134621890766809,
-          "std": 0.052766311002070264
+          "mean": 0.624151348771236,
+          "std": 0.040768941558224386
         },
         "recall": {
-          "mean": 0.8576576576576578,
-          "std": 0.09924640975798496
+          "mean": 0.8527975343764818,
+          "std": 0.06384836941216782
         },
         "f1": {
-          "mean": 0.7134381792609641,
-          "std": 0.06350366241087117
+          "mean": 0.7198594031470212,
+          "std": 0.04349527874467563
         },
         "roc_auc": {
-          "mean": 0.940764623579731,
-          "std": 0.026815433772769872
+          "mean": 0.938771534726761,
+          "std": 0.019967172913868615
         }
       },
-      "mlflow_run_id": "291b01c66b724dd3aa4d98b923400e40"
+      "mlflow_run_id": "68bc4f2edfd1497eb69f88911f9de899"
     },
     "decision_tree": {
       "display_name": "Decision Tree",
@@ -74,87 +174,87 @@
       },
       "cv": {
         "accuracy": {
-          "mean": 0.8848829020100935,
-          "std": 0.044125197046451146
+          "mean": 0.8607302606490976,
+          "std": 0.048432831444130894
         },
         "precision": {
-          "mean": 0.7232279449260581,
-          "std": 0.10356455463063939
+          "mean": 0.6738777197379382,
+          "std": 0.11208443003747087
         },
         "recall": {
-          "mean": 0.8096096096096096,
-          "std": 0.049073148866824005
+          "mean": 0.7998472156366893,
+          "std": 0.08840754979215429
         },
         "f1": {
-          "mean": 0.760373227159744,
-          "std": 0.07283318608467938
+          "mean": 0.7223391743973299,
+          "std": 0.06790579226312476
         },
         "roc_auc": {
-          "mean": 0.9333353341324226,
-          "std": 0.024500087517952317
+          "mean": 0.9343084474857298,
+          "std": 0.021590030323428128
         }
       },
-      "mlflow_run_id": "189d836aa6024eb394decc7a073f9fcd"
+      "mlflow_run_id": "cd405c1a4cb14aa8bd82b88c18df3179"
     },
     "random_forest": {
       "display_name": "Random Forest",
       "best_params": {
         "max_depth": 8,
-        "min_samples_leaf": 5
+        "min_samples_leaf": 10
       },
       "cv": {
         "accuracy": {
-          "mean": 0.8502948492000508,
-          "std": 0.02767961179079755
+          "mean": 0.839533812466862,
+          "std": 0.024716514808296973
         },
         "precision": {
-          "mean": 0.6083344967192517,
-          "std": 0.04687446422597938
+          "mean": 0.5944250325071245,
+          "std": 0.04729557108548799
         },
         "recall": {
-          "mean": 0.9015015015015017,
-          "std": 0.06530823889041773
+          "mean": 0.8870344028238767,
+          "std": 0.07212512164142001
         },
         "f1": {
-          "mean": 0.7261622200792023,
-          "std": 0.052621560312231905
+          "mean": 0.7093932613013477,
+          "std": 0.03821360461849271
         },
         "roc_auc": {
-          "mean": 0.9314338627843866,
-          "std": 0.04008099386611065
+          "mean": 0.937461689537147,
+          "std": 0.022313580240683098
         }
       },
-      "mlflow_run_id": "dfcca1fdf30b4d4cad8f36298d771218"
+      "mlflow_run_id": "d8da37f67e3341e29a2ee87809be547e"
     },
     "knn": {
       "display_name": "K-Nearest Neighbors",
       "best_params": {
-        "n_neighbors": 5,
+        "n_neighbors": 31,
         "weights": "uniform"
       },
       "cv": {
         "accuracy": {
-          "mean": 0.8741186302094606,
-          "std": 0.03933643461779968
+          "mean": 0.8786064417350038,
+          "std": 0.019677122710551366
         },
         "precision": {
-          "mean": 0.7711883172241228,
-          "std": 0.12270703357565366
+          "mean": 0.8163543940712789,
+          "std": 0.0803393651527587
         },
         "recall": {
-          "mean": 0.6243243243243244,
-          "std": 0.09299811099505542
+          "mean": 0.589961013645224,
+          "std": 0.08623802356719114
         },
         "f1": {
-          "mean": 0.6862185375351327,
-          "std": 0.09320466590488949
+          "mean": 0.679191139542197,
+          "std": 0.05979151009175716
         },
         "roc_auc": {
-          "mean": 0.8972830402197524,
-          "std": 0.05920608161797096
+          "mean": 0.9340738822483615,
+          "std": 0.02046102136814656
         }
       },
-      "mlflow_run_id": "e74a6cdf2cb344c7a656e4ed82b2601c"
+      "mlflow_run_id": "b993f48e391546a6a4c3df87d53ed078"
     }
   },
   "training_rows": 835,
@@ -163,25 +263,6 @@
     "At Risk": 184
   },
   "training_feature_stats": {
-    "study_hours_per_week": {
-      "type": "numeric",
-      "mean": 3.8922155688622753,
-      "std": 2.9701350002821765,
-      "min": 1.0,
-      "max": 12.0,
-      "median": 3.5,
-      "bin_edges": [
-        1.0,
-        3.5,
-        7.5,
-        12.0
-      ],
-      "bin_fractions": [
-        0.31137724550898205,
-        0.46467065868263474,
-        0.22395209580838324
-      ]
-    },
     "attendance_pct": {
       "type": "numeric",
       "mean": 97.52562874251497,
@@ -271,10 +352,10 @@
   "feature_source": "Feast offline store (feature view 'student_academic_features', point-in-time join)",
   "mlflow": {
     "experiment": "edupredict-student-performance",
-    "parent_run_id": "2573a3149e164c3d8117f8feb69f6b24",
-    "best_candidate_run_id": "189d836aa6024eb394decc7a073f9fcd"
+    "parent_run_id": "6c0e87bf963c46028e3a74d1927d65b1",
+    "best_candidate_run_id": "68bc4f2edfd1497eb69f88911f9de899"
   },
-  "trained_at": "2026-12-09T12:01:04+00:00",
+  "trained_at": "2026-12-21T13:43:50+00:00",
   "random_state": 42,
   "environment": {
     "python": "3.13.14",

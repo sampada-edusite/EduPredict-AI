@@ -143,6 +143,18 @@ class ModelService:
                         "decreases risk" if delta < -0.005 else "neutral"})
         return sorted(out, key=lambda d: abs(d["effect_on_risk"]), reverse=True)
 
+    def out_of_range(self, row: dict) -> list[dict]:
+        """Numeric inputs outside the range seen in training. The model clips them to the nearest
+        training value, so the user is told the prediction treats them as that edge value."""
+        stats = self.metadata.get("training_feature_stats", {})
+        out = []
+        for f in self.features_used:
+            s, v = stats.get(f, {}), row.get(f)
+            if s.get("type") == "numeric" and v is not None and not (s["min"] <= v <= s["max"]):
+                out.append({"feature": f, "label": FEATURE_LABELS[f], "value": v,
+                            "training_min": s["min"], "training_max": s["max"]})
+        return out
+
     def predict_one(self, row: dict) -> dict:
         start = time.perf_counter()
         p = float(self.predict_proba([row])[0])
@@ -154,6 +166,8 @@ class ModelService:
             "predicted_result": result,
             "probability_at_risk": round(p, 4),
             "probability_pass": round(1 - p, 4),
+            "decision_threshold": threshold,
+            "inputs_outside_training_range": self.out_of_range(row),
             "confidence": round(p if result == POSITIVE_CLASS else 1 - p, 4),
             "risk_level": risk_level(p),
             "contributions": contributions,

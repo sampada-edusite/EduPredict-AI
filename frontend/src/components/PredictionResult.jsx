@@ -100,6 +100,13 @@ export default function PredictionResult({ result }) {
             <span>Low risk</span><span>Moderate</span><span>High risk</span>
           </div>
           <div className="relative mt-1 h-2.5 rounded-full bg-gradient-to-r from-success via-warning to-risk">
+            {result.decision_threshold != null && (
+              <span
+                className="absolute -top-1 h-[18px] w-0.5 -translate-x-1/2 rounded bg-ink/60"
+                style={{ left: `${result.decision_threshold * 100}%` }}
+                title={`Decision cut-off: At Risk when P(At Risk) ≥ ${(result.decision_threshold * 100).toFixed(0)}%`}
+              />
+            )}
             <span
               className="absolute top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-white bg-ink shadow"
               style={{ left: `${result.probability_at_risk * 100}%`, transition: 'left .8s cubic-bezier(.2,.8,.2,1)' }}
@@ -107,15 +114,30 @@ export default function PredictionResult({ result }) {
             />
           </div>
         </div>
-        <p className="mt-3 text-[11px] text-ink-2/80">{result.probability_note} · {result.model_name} v{result.model_version ?? 'local'} · {result.latency_ms} ms</p>
+        {result.decision_threshold != null && (
+          <p className="mt-2 text-[11px] text-ink-2">
+            Marker = decision cut-off: the student is flagged <b>At Risk</b> when P(At Risk) ≥ {(result.decision_threshold * 100).toFixed(0)}%
+            (tuned on training data).
+          </p>
+        )}
+        <p className="mt-1 text-[11px] text-ink-2/80">{result.probability_note} · {result.model_name} v{result.model_version ?? 'local'} · {result.latency_ms} ms</p>
       </div>
+
+      {result.inputs_outside_training_range?.length > 0 && (
+        <div className="rounded-xl border border-warning/40 bg-warning-soft p-3 text-xs leading-relaxed text-ink-2" role="note">
+          <b>Outside the training data range:</b>{' '}
+          {result.inputs_outside_training_range.map((x) => `${x.label} = ${x.value} (trained on ${x.training_min}–${x.training_max})`).join('; ')}.
+          The model treats these as the nearest value it was trained on, so read this prediction with extra care.
+        </div>
+      )}
 
       <div>
         <h4 className="mb-2.5 text-sm font-semibold text-ink">Important contributing features</h4>
         <ContributionList items={result.contributions} />
         {result.features_ignored?.length > 0 && (
           <p className="mt-2 text-[11px] leading-relaxed text-muted">
-            Not used by the current model (absent from its training data): {result.features_ignored.join(', ').replaceAll('_', ' ')}.
+            Not used by the current model (absent from its training data, or excluded during feature selection; see Analytics):{' '}
+            {result.features_ignored.join(', ').replaceAll('_', ' ')}.
           </p>
         )}
       </div>

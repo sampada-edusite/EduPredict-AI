@@ -25,8 +25,8 @@ MLflow**.
 14. [Conclusion](#14-conclusion)
 15. [MLOps practicals checklist](#15-mlops-practicals-checklist)
 
-Also see: [API reference](#api-reference) · [Testing](#testing) · [Project structure](#project-structure) ·
-[Git branching workflow](docs/GIT_WORKFLOW.md) · [Troubleshooting](#troubleshooting)
+Also see: [Deployment](#deployment-production) · [API reference](#api-reference) · [Testing](#testing) · [Project structure](#project-structure) ·
+[Git branching workflow](docs/GIT_WORKFLOW.md) · [Audit report](docs/AUDIT_REPORT.md) · [Troubleshooting](#troubleshooting)
 
 ---
 
@@ -193,20 +193,36 @@ created_at, updated_at     TEXT            latency_ms          REAL
   Portuguese), so the split groups records by a student pseudo-identity and **no student appears in both train and
   test** (verified by a test).
 
-### 8.3 Feature engineering (inside the pipeline, so serving = training)
+### 8.3 Feature engineering and feature selection (inside the pipeline, so serving = training)
+* **Input clipping:** every numeric input is clipped to the min-max range of the training data. The limits are
+  learned on the training split and saved with the model, so the model never extrapolates. For example,
+  attendance in the UCI data only covers 58-100 %, so 20 % is treated as 58 %, and the API and UI warn about it.
 * `effective_study_hours = study_hours × attendance / 100`
-* `low_attendance_flag = attendance < 75 %`
+* `low_attendance_flag = attendance < 75 %`, created **only if at least 20 training rows fall on each side** of
+  the cut-off (`training.engineered_min_support`). In the UCI data only 2 of 835 students are below 75 %, so
+  the flag is not created. Learned from 2 rows, it caused an artificial jump in risk at exactly 75 %.
 * `engagement_index = mean(attendance, assignments)` (only when both inputs are available)
+* **Feature selection** (`training.exclude_features` in `params.yaml`, per data source): for the UCI data,
+  *Study Hours Per Week* is excluded. Given previous marks, it adds no measurable signal (CV ROC-AUC 0.941 with
+  it vs 0.939 without; fold-to-fold std 0.020). Its learned effect also points the wrong way (more study →
+  higher risk), because students who are already struggling tend to study more (confounding). Keeping it would
+  make predictions contradict the app's own advice. The UI marks the field *not used by model*.
 
 ### 8.4 Model training and selection
-* Algorithms: Logistic Regression, Decision Tree, Random Forest, K-Nearest Neighbours. Class weights are balanced
-  where supported.
-* A small hyper-parameter grid per algorithm, with 5-fold group-aware stratified CV **on the training split only**.
-* Selection metric: **cross-validated F1 for the At Risk class**. The test set is never used for selection.
-* The winning pipeline is wrapped in `CalibratedClassifierCV(method="sigmoid")` so the reported probability is
-  calibrated.
-* Saved: model, preprocessing pipeline (inside the model), feature list, metrics, metadata (data hashes, library
-  versions, seed). All are logged to MLflow.
+* Algorithms: Logistic Regression, Decision Tree, Random Forest, K-Nearest Neighbours. Class weights are
+  balanced where supported. Each has a small hyper-parameter grid.
+* **Validation: 5-fold × 3 repeats** (15 folds), group-aware and stratified, **on the training split only**.
+  Repeating with different shuffles stops the choice depending on one lucky split.
+* **Selection metric: cross-validated ROC-AUC.** It is threshold-independent: it measures how well a model
+  *ranks* students by risk, which is what a system that outputs a probability needs. The test set is never used
+  for selection.
+* The winner is wrapped in `CalibratedClassifierCV(method="sigmoid")` so the reported probability is calibrated.
+* **Decision threshold:** the Pass / At Risk cut-off is chosen to maximise F1 on **out-of-fold predictions of
+  the training split**: each training row is scored by a calibrated model that never saw it. Result:
+  **0.40** instead of the arbitrary default 0.50. The UI shows the cut-off as a marker on the risk bar.
+* Saved: model, preprocessing pipeline (inside the model), feature lists (used / unavailable / excluded),
+  threshold and its tuning curve, metrics and metadata (data hashes, library versions, seed). All are logged to
+  MLflow.
 
 ### 8.5 Explanations and recommendations
 * **Contributing features:** for each feature, how much the At-Risk probability changes when that value is replaced
@@ -217,34 +233,56 @@ created_at, updated_at     TEXT            latency_ms          REAL
 ## 9. Model evaluation
 
 Results of the current pipeline run on the UCI data (`reports/evaluation_report.json`). The test set has 209
-held-out students (163 Pass / 46 At Risk); the positive class is **At Risk**.
+held-out students (163 Pass / 46 At Risk) that were never used for training, selection or threshold tuning.
+The positive class is **At Risk**.
 
-| Model | CV F1 (train, 5-fold) | Test accuracy | Test precision | Test recall | Test F1 | ROC-AUC |
-|---|---|---|---|---|---|---|
-| Logistic Regression | 0.713 ± 0.064 | 0.847 | 0.609 | 0.848 | 0.709 | 0.923 |
-| **Decision Tree** (selected, depth 3) | **0.760 ± 0.073** | 0.852 | 0.636 | 0.761 | 0.693 | 0.920 |
-| Random Forest | 0.726 ± 0.053 | 0.837 | 0.597 | 0.804 | 0.685 | 0.914 |
-| K-Nearest Neighbours | 0.686 ± 0.093 | 0.799 | 0.545 | 0.522 | 0.533 | 0.850 |
+**Served model:** calibrated Logistic Regression (C = 0.1), MLflow registry version 5, cut-off 0.40.
 
-**Served model** (calibrated Decision Tree): accuracy **85.2 %** (majority-class baseline 78.0 %), precision 63.6 %,
-recall 76.1 %, F1 69.3 %, ROC-AUC 0.920, Brier score 0.095.
+| Metric (test set) | Previous model (calibrated Decision Tree, cut-off 0.50) | **Current model** |
+|---|---|---|
+| Accuracy | 85.2 % | **88.0 %** (majority-class baseline 78.0 %) |
+| Precision (At Risk) | 63.6 % | **71.4 %** |
+| Recall (At Risk) | 76.1 % | **76.1 %** |
+| F1 (At Risk) | 0.693 | **0.737** |
+| ROC-AUC | 0.920 | **0.925** |
+| Brier score (lower is better) | 0.095 | **0.091** |
 
-Confusion matrix (rows = actual, columns = predicted):
+The previous model's numbers are kept in `reports/baseline/evaluation_report_v3_decision_tree.json`.
+
+Algorithm comparison. CV is on the training split; test scores are for the uncalibrated candidates at a 0.5
+cut-off and are **for reference only**:
+
+| Model | CV ROC-AUC (5×3) | CV F1 | Test accuracy | Test precision | Test recall | Test F1 | Test ROC-AUC |
+|---|---|---|---|---|---|---|---|
+| **Logistic Regression** (selected) | **0.939 ± 0.020** | 0.720 ± 0.043 | 0.856 | 0.629 | 0.848 | 0.722 | 0.925 |
+| Decision Tree | 0.934 ± 0.022 | 0.722 ± 0.068 | 0.852 | 0.636 | 0.761 | 0.693 | 0.920 |
+| Random Forest | 0.937 ± 0.022 | 0.709 ± 0.038 | 0.856 | 0.625 | 0.870 | 0.727 | 0.924 |
+| K-Nearest Neighbours | 0.934 ± 0.020 | 0.679 ± 0.060 | 0.861 | 0.718 | 0.609 | 0.659 | 0.920 |
+
+Confusion matrix of the served model (rows = actual, columns = predicted):
 
 |  | Predicted Pass | Predicted At Risk |
 |---|---|---|
-| **Actual Pass** | 143 | 20 |
+| **Actual Pass** | 149 | 14 |
 | **Actual At Risk** | 11 | 35 |
 
 **Observations (honest reading of the results)**
-* The model catches 35 of the 46 at-risk students (76 %), at the cost of 20 false alarms. For an early-warning tool,
-  that trade-off is usually acceptable.
-* Logistic Regression scored slightly higher F1 *on the test set*. Selection was done on cross-validated
-  training scores, as it should be; choosing by test score would leak test information into model selection.
-* Permutation importance shows **Previous Marks** dominates (ROC-AUC drop 0.40). Study time, estimated attendance and
-  extracurricular activity add almost nothing for this model on this data. The attendance estimate derived from
-  the absence count is coarse.
-* The numbers above come from one real dataset of two Portuguese schools. They do not guarantee performance on a
+* **Why the model changed.** A December 2026 audit (`docs/AUDIT_REPORT.md`) found that the old depth-3 Decision
+  Tree split only on Previous Marks: attendance from 20 % to 95 % gave exactly the same risk, and the app could
+  output only a handful of distinct probabilities. Its CV lead (F1 0.760 vs 0.713) came from a single 5-fold run
+  and was inside one standard deviation. With 5×3 repeated CV it fell to 0.719.
+* **What changed:** repeated CV, ROC-AUC selection, input clipping, a support rule for engineered flags,
+  exclusion of the confounded study-hours feature, and a cut-off tuned on training data. Now, higher marks or
+  higher attendance always lower the predicted risk (checked by a test).
+* **Transparency note:** the test scores of the first exploratory run were visible during the audit. Every rule
+  above is defined using training-split cross-validation and domain reasoning only, and the test set was
+  evaluated once per pipeline run.
+* All four algorithms are within about 0.005 CV ROC-AUC of each other. The data, not the algorithm, limits
+  performance. **Previous Marks dominates** (permutation importance 0.40). Estimated attendance and
+  extracurricular activity add very little, and the attendance estimate derived from absences is coarse.
+* The model catches 35 of the 46 at-risk students (76 %) with 14 false alarms. With the default 0.50 cut-off it
+  would catch 33 (71.7 %).
+* These numbers come from one real dataset from two Portuguese schools. They do not guarantee performance on a
   different institution's data; retrain on local data (Dataset Management → *Use for training*).
 
 ## 10. Installation instructions (Windows)
@@ -310,7 +348,8 @@ scripts\windows\run_tests.bat        :: pytest + vitest
 
 ## 12. Screenshots
 
-Captured from the running application. The predictions shown came from batch-predicting
+Captured from the running application before the December 2026 model update, so the model shown is the earlier
+Decision Tree; layout and features are unchanged. The predictions shown came from batch-predicting
 `data/samples/sample_batch_SYNTHETIC.csv`, so the student names are synthetic placeholders.
 
 | | |
@@ -336,9 +375,10 @@ Captured from the running application. The predictions shown came from batch-pre
 EduPredict AI shows a complete, reproducible ML lifecycle on real student data. A documented mapping layer adapts
 the dataset honestly. DVC makes every result reproducible from code, data and parameters. Feast serves the same
 features for training and inference. MLflow tracks every experiment and manages model versions. FastAPI and React
-put the model in front of teachers with explanations and monitoring. The calibrated Decision Tree reaches 85.2 %
+put the model in front of teachers with explanations and monitoring. The calibrated Logistic Regression reaches 88.0 %
 accuracy and catches 76 % of at-risk students on held-out data. The project is equally clear about its limits:
-previous marks dominate, and three of the seven inputs are absent from the training data.
+previous marks dominate, three of the seven inputs are absent from the training data, and study hours are
+excluded because they are confounded.
 
 ## 15. MLOps practicals checklist
 
@@ -352,6 +392,83 @@ previous marks dominate, and three of the seven inputs are absent from the train
 | 6 | **MLOps pipeline dashboard** – stage status, execution time, last run, success/failure, logs | ✅ Implemented | **MLOps Pipeline** page: 8 stages from real execution records, *View logs*, *Run pipeline* (`dvc repro`), *Check DVC status* |
 
 ---
+
+## Deployment (production)
+
+### How it is deployed
+The app runs as **one Docker container** that serves both the React frontend and the FastAPI backend
+([backend/app/serve.py](backend/app/serve.py)):
+
+| URL path | Served |
+|---|---|
+| `/` , `/predict`, `/students`, ... | the React app (built with `VITE_API_BASE_URL=/api`) |
+| `/api/...` | the REST API (`/api/health`, `/api/predict`, ...) |
+| `/api/docs` | Swagger UI |
+
+Because the website and the API share one address, no CORS setup is needed. The container installs only
+[requirements-deploy.txt](requirements-deploy.txt) (about 350 MB), not the full training toolchain.
+
+| Production setting (Dockerfile / render.yaml) | Value | Why |
+|---|---|---|
+| `EDUPREDICT_MODEL_SOURCE` | `local` | loads `models/model.joblib` from the image (MLflow is not installed) |
+| `EDUPREDICT_ALLOW_PIPELINE_RUN` | `false` | retraining and dataset activation need DVC/MLflow/Feast |
+| `EDUPREDICT_ENABLE_FEAST_ONLINE` | `false` | the Feast store lives on the training machine |
+| `EDUPREDICT_DB_PATH` | `/data/edupredict.db` | SQLite database (students + prediction history) |
+| `PORT` | set by Render | the container listens on it |
+
+**Model storage.** `models/model.joblib` is a DVC output and is not in Git, so it ships through
+`deploy/model_bundle/`:
+
+```bat
+python -m dvc repro                        :: train, evaluate, register (champion in MLflow)
+python scripts\export_model_bundle.py      :: copy the champion into deploy\model_bundle\
+git add deploy/model_bundle && git commit -m "Update deployed model"
+```
+
+The bundle (about 200 KB) contains the model, its MLflow registry entry, the real pipeline run record and a
+read-only snapshot of the MLflow experiments, which the *ML Experiments* page shows in production. Local
+folder paths are removed from the exported logs. The script refuses to export a model that differs from the
+registered champion.
+
+**Database storage.** SQLite is a single file at `EDUPREDICT_DB_PATH`. On Render's **free** plan the disk is
+temporary: students and prediction history are **reset on every restart or redeploy**, while the model is
+unaffected. To keep records permanently, use a paid instance and attach a disk at `/data` (commented out in
+[render.yaml](render.yaml)).
+
+### Step 1: Put the project on GitHub
+1. Sign in at https://github.com → **New repository** → name `EduPredict-AI` → **Public** → do **not** add a
+   README, .gitignore or licence (the project already has them) → **Create repository**.
+2. In the project folder:
+   ```bat
+   git remote add origin https://github.com/<your-username>/EduPredict-AI.git
+   git push -u origin project-improvement
+   ```
+   Git asks you to sign in through the browser (Git Credential Manager), or for a personal access token
+   instead of a password.
+3. On GitHub, open a **Pull request** from `project-improvement` into `main` and merge it once you have reviewed it.
+   If `main` has not been pushed yet, push it first: `git push origin main`.
+
+### Step 2: Deploy on Render
+1. Sign in at https://render.com (you can sign in with GitHub) and allow Render to access the repository.
+2. **New → Blueprint** → choose the repository → branch `main` (or `project-improvement`) → Render reads
+   [render.yaml](render.yaml) → **Apply**.
+3. Wait for the Docker build. The first build takes several minutes; Render shows the log.
+4. Open `https://<service-name>.onrender.com`. Check `https://<service-name>.onrender.com/api/health`: it must
+   show `"model_loaded": true`.
+5. Free services sleep after a period without traffic. The first visit afterwards takes about a minute to wake up.
+
+### Run the production image locally (optional, needs Docker Desktop)
+```bat
+docker build -t edupredict-ai .
+docker run -p 8000:8000 edupredict-ai
+```
+Then open http://localhost:8000 (API docs: http://localhost:8000/api/docs).
+
+### Alternative: separate frontend hosting
+The frontend can also be hosted on its own as a static site (Render Static Site, Netlify or Vercel). Build it
+with `VITE_API_BASE_URL=https://<backend>.onrender.com/api` and set
+`EDUPREDICT_CORS_ORIGINS=https://<frontend-address>` on the backend. A commented example is in
+[render.yaml](render.yaml). The single-service setup above is the recommended and tested route.
 
 ## API reference
 
@@ -389,14 +506,16 @@ Configuration lives in environment variables; see [backend/.env.example](backend
 scripts\windows\run_tests.bat
 ```
 
-* **33 pytest tests** ([tests/test_ml.py](tests/test_ml.py), [backend/tests/test_api.py](backend/tests/test_api.py)):
+* **41 pytest tests** ([tests/test_ml.py](tests/test_ml.py), [backend/tests/test_api.py](backend/tests/test_api.py)):
   - mapping layer, validation, feature engineering, and leakage guards (no target in features, no student in both
     splits)
   - every API endpoint, input validation, and the database CRUD operations
   - model loading, prediction determinism and monotonic sanity
   - dataset upload and batch prediction, MLflow experiments, Feast online retrieval, pipeline status and logs, and
     error handling
-* **7 Vitest tests** ([frontend/src/test/app.test.jsx](frontend/src/test/app.test.jsx)): form validation, navigation,
+  - model-quality safeguards: input clipping, low-support flags, repeated grouped CV, threshold tuned on training
+    data only, risk falls as marks/attendance rise; regressions for slash-containing IDs and empty requests
+* **10 Vitest tests** ([frontend/src/test/](frontend/src/test/)): result card (cut-off, out-of-range warning), form validation, navigation,
   and table search/filter/empty state.
 
 ## Project structure
@@ -415,8 +534,10 @@ scripts\windows\run_tests.bat
 ├── models/                 model + metadata (DVC outputs)
 ├── reports/                metrics & stage reports (DVC metrics)
 ├── scripts/                dataset download / synthetic generator, windows/*.bat helpers
-├── docs/                   Git workflow, screenshots
+├── deploy/model_bundle/    exported champion model + run records for production (scripts/export_model_bundle.py)
+├── docs/                   audit report, Git workflow, screenshots
 ├── dvc.yaml · dvc.lock · params.yaml · requirements.txt · pytest.ini
+├── Dockerfile · .dockerignore · render.yaml · requirements-deploy.txt   production deployment
 ```
 
 ## Troubleshooting
@@ -427,6 +548,8 @@ scripts\windows\run_tests.bat
 | `503 Model is not loaded` | Run the pipeline (`run_pipeline.bat`), then *Model Monitoring → Reload model* |
 | `An Application Control policy has blocked this file` | See the Smart App Control note in §10 |
 | Blank page after an interrupted `npm run dev` | Delete `frontend\node_modules\.vite` and restart |
+| `git push` says *Permission denied to &lt;other-user&gt;* (403) | Git is signed in as another GitHub account. Put the repository owner in the URL: `git remote set-url origin https://<owner>@github.com/<owner>/<repo>.git`, then push again and sign in as that account |
+| Render site loads slowly the first time | Free instances sleep when idle; the first request wakes them (about a minute) |
 | `dvc` not recognised | Use `python -m dvc …` with `.venv\Scripts` on PATH |
 
 ## Data licence and privacy

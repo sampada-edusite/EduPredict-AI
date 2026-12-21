@@ -70,6 +70,19 @@ export default function Analytics() {
               <MetricTile label="ROC-AUC" value={m.summary.roc_auc.toFixed(3)} hint="Ranking quality (0.5 = random)" />
               <MetricTile label="Brier score" value={m.summary.brier_score.toFixed(3)} hint="Probability error (lower is better)" />
             </div>
+            <div className="space-y-1 border-t border-line px-5 py-3 text-[11px] leading-relaxed text-muted">
+              {m.decision_threshold != null && (
+                <p>
+                  <b className="text-ink-2">Decision cut-off {pct(m.decision_threshold)}</b>: chosen on out-of-fold predictions of the training split (not the test split).
+                  {m.at_default_threshold_0_5 && ` With the default 50% cut-off the same model would score accuracy ${pct(m.at_default_threshold_0_5.accuracy)}, recall ${pct(m.at_default_threshold_0_5.recall)}, F1 ${pct(m.at_default_threshold_0_5.f1)}.`}
+                </p>
+              )}
+              {m.cv_scheme && <p><b className="text-ink-2">Validation:</b> {m.cv_scheme}.</p>}
+              {Object.entries(m.features_excluded || {}).map(([f, why]) => (
+                <p key={f}><b className="text-ink-2">Excluded by feature selection: {f.replaceAll('_', ' ')}</b>: {why}</p>
+              ))}
+              {m.features_unavailable?.length > 0 && <p><b className="text-ink-2">Not in the training data:</b> {m.features_unavailable.join(', ').replaceAll('_', ' ')}.</p>}
+            </div>
           </Card>
           <Card>
             <CardHeader icon={Grid3x3} title="Confusion matrix" subtitle="Rows = actual, columns = predicted" />
@@ -78,12 +91,13 @@ export default function Analytics() {
           <Card className="xl:col-span-2">
             <CardHeader icon={Scale} title="Algorithm comparison" subtitle={`Selection by ${m.selection_metric}; test scores shown for reference only`} />
             <div className="overflow-x-auto p-2">
-              <table className="w-full min-w-[640px]">
-                <thead><tr className="border-b border-line">{['Model', 'CV F1', 'Test accuracy', 'Test precision', 'Test recall', 'Test F1', 'ROC-AUC'].map((h) => <th key={h} className="table-th">{h}</th>)}</tr></thead>
+              <table className="w-full min-w-[720px]">
+                <thead><tr className="border-b border-line">{['Model', 'CV ROC-AUC', 'CV F1', 'Test accuracy', 'Test precision', 'Test recall', 'Test F1', 'Test ROC-AUC'].map((h) => <th key={h} className="table-th">{h}</th>)}</tr></thead>
                 <tbody className="divide-y divide-line">
                   {Object.entries(m.candidates).map(([k, c]) => (
                     <tr key={k} className={c.selected ? 'bg-lavender/50' : ''}>
                       <td className="table-td font-medium text-ink">{c.display_name} {c.selected && <span className="ml-1 rounded-full bg-primary px-2 py-0.5 text-[10px] font-semibold text-white">selected</span>}</td>
+                      <td className="table-td">{c.cv.roc_auc.mean.toFixed(3)} <span className="text-[11px] text-muted">± {c.cv.roc_auc.std.toFixed(3)}</span></td>
                       <td className="table-td">{pct(c.cv.f1.mean)} <span className="text-[11px] text-muted">± {(c.cv.f1.std * 100).toFixed(1)}</span></td>
                       <td className="table-td">{pct(c.test.accuracy)}</td>
                       <td className="table-td">{pct(c.test.precision)}</td>

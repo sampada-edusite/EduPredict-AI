@@ -15,9 +15,28 @@ split:
 
 training:
   cv_folds: 5
-  # metric used to pick the best model (computed with cross-validation on the training split only)
-  selection_metric: f1
+  # the k-fold CV is repeated with different shuffles (seed, seed+1, ...) so that model selection
+  # does not depend on one lucky split; 3 x 5 = 15 validation folds per candidate
+  cv_repeats: 3
+  # metric used to pick the best model (cross-validation on the training split only).
+  # roc_auc is threshold-independent: it measures how well the model RANKS students by risk,
+  # which is what a probability-producing early-warning system needs.
+  selection_metric: roc_auc
   calibration_method: sigmoid
+  # the Pass / At Risk cut-off is tuned on out-of-fold predictions of the TRAINING split
+  # (never on the test split) to maximise this metric for the At Risk class
+  threshold_metric: f1
+  # an engineered yes/no flag is only created when at least this many training rows fall on each side
+  engineered_min_support: 20
+  # feature selection: features left out of the model ON PURPOSE, per data source (feature: reason).
+  # Remove an entry (or use {}) to keep every available feature.
+  exclude_features:
+    uci:
+      study_hours_per_week: >-
+        UCI study time is a coarse 4-band survey answer. Given previous marks it adds no measurable signal
+        (CV ROC-AUC 0.941 with it vs 0.939 without; fold-to-fold std 0.020), and its learned effect points
+        the wrong way (more study -> higher risk), because students who are already struggling study more.
+        Keeping it would make predictions contradict the app's own advice.
   models:
     - logistic_regression
     - decision_tree

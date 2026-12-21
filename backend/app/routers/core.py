@@ -7,6 +7,7 @@ from datetime import date
 from typing import Literal, Optional
 
 from fastapi import APIRouter, BackgroundTasks, HTTPException, Query
+from fastapi.responses import JSONResponse
 
 from backend.app import analytics, db, settings
 from backend.app.model_service import model_service
@@ -52,6 +53,12 @@ def health():
 def predict(req: PredictRequest, background: BackgroundTasks):
     _require_model()
     features = req.model_dump(include=set(FEATURES))
+    # Inputs the model actually uses are mandatory: silently filling them with training medians would
+    # produce a confident-looking prediction for a student we know nothing about.
+    missing = [f for f in model_service.features_used if features.get(f) is None]
+    if missing:
+        return JSONResponse(status_code=422, content={"detail": "Validation failed", "errors": [
+            {"field": f, "message": "Required: this input is used by the current model"} for f in missing]})
     result = model_service.predict_one(features)
     with db.session() as conn:
         if req.save_student:
@@ -69,7 +76,7 @@ def predict(req: PredictRequest, background: BackgroundTasks):
             "created_at": created, **result}
 
 
-@router.post("/predict/student/{student_id}", tags=["prediction"])
+@router.post("/predict/student/{student_id:path}", tags=["prediction"])
 def predict_from_feature_store(student_id: str):
     """Predict for a stored student using features fetched from the Feast ONLINE store."""
     _require_model()
@@ -94,7 +101,7 @@ def predict_from_feature_store(student_id: str):
             "feature_source": "Feast online store", **result}
 
 
-@router.get("/features/{student_id}", tags=["feature store"])
+@router.get("/features/{student_id:path}", tags=["feature store"])
 def online_features(student_id: str):
     if not fs.available():
         raise HTTPException(503, "Feature store is not initialised - run the pipeline (featurize stage).")
@@ -151,7 +158,7 @@ def add_student(req: StudentCreate, background: BackgroundTasks):
     return student
 
 
-@router.get("/students/{student_id}", tags=["students"])
+@router.get("/students/{student_id:path}", tags=["students"])
 def student_detail(student_id: str):
     with db.session() as conn:
         student = db.get_student(conn, student_id)
@@ -161,7 +168,7 @@ def student_detail(student_id: str):
     return {**student, "predictions": history}
 
 
-@router.delete("/students/{student_id}", tags=["students"])
+@router.delete("/students/{student_id:path}", tags=["students"])
 def delete_student(student_id: str):
     with db.session() as conn:
         n = conn.execute("DELETE FROM students WHERE student_id = ?", [student_id]).rowcount

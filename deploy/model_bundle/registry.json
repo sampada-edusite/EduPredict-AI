@@ -1,0 +1,10 @@
+{
+  "registered_model_name": "edupredict-student-performance",
+  "version": 5,
+  "alias": "champion",
+  "run_id": "6c0e87bf963c46028e3a74d1927d65b1",
+  "model_uri": "models:/edupredict-student-performance@champion",
+  "model_md5": "93a64a87d4bceaf556b03a93fa076f10",
+  "registered_at": "2026-12-21T13:44:10+00:00",
+  "model_name": "Logistic Regression"
+}

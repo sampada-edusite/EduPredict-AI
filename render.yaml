@@ -1,0 +1,50 @@
+# Render Blueprint (https://render.com/docs/blueprint-spec)
+#
+# Render dashboard -> New -> Blueprint -> connect your GitHub account -> pick this repository.
+# Render builds the Dockerfile and runs ONE web service that serves both the React frontend and the
+# FastAPI backend (API under /api, Swagger UI at /api/docs).  No other service is required.
+services:
+  - type: web
+    name: edupredict-ai
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      # load the model file baked into the image (MLflow is not installed in production)
+      - key: EDUPREDICT_MODEL_SOURCE
+        value: local
+      # retraining needs DVC/MLflow/Feast, which only exist on the training machine
+      - key: EDUPREDICT_ALLOW_PIPELINE_RUN
+        value: "false"
+      - key: EDUPREDICT_ENABLE_FEAST_ONLINE
+        value: "false"
+      # SQLite database (students + prediction history).
+      # FREE plan: the disk is temporary, so the database is reset on every restart / redeploy.
+      # To keep records permanently: change plan to "starter" (paid) and uncomment the disk below.
+      - key: EDUPREDICT_DB_PATH
+        value: /data/edupredict.db
+    # disk:
+    #   name: edupredict-data
+    #   mountPath: /data
+    #   sizeGB: 1
+
+# Optional - host the frontend separately as a Render Static Site instead of inside the web service.
+# Not needed for the setup above; kept here for reference.  If you use it:
+#   1. on the web service add   EDUPREDICT_CORS_ORIGINS = https://<static-site-name>.onrender.com
+#   2. the static site builds with VITE_API_BASE_URL = https://<web-service-name>.onrender.com/api
+#
+#  - type: web
+#    name: edupredict-ai-frontend
+#    runtime: static
+#    rootDir: frontend
+#    buildCommand: npm ci && npm run build
+#    staticPublishPath: dist
+#    routes:
+#      - type: rewrite
+#        source: /*
+#        destination: /index.html
+#    envVars:
+#      - key: VITE_API_BASE_URL
+#        value: https://edupredict-ai.onrender.com/api

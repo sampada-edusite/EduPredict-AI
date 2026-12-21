@@ -124,7 +124,7 @@ def test_pipeline_status_and_logs(client):
     assert client.post("/pipeline/run").status_code == 403  # disabled in tests
 
 
-def test_dataset_upload_validation_and_batch_predict(client):
+def test_dataset_upload_validation_and_batch_predict(client, monkeypatch):
     csv = ("student_id,student_name,study_hours_per_week,attendance_pct,previous_marks\n"
            "B1,Batch One,8,90,75\nB2,Batch Two,2,55,30\n")
     r = client.post("/datasets/upload", files={"file": ("batch.csv", io.BytesIO(csv.encode()), "text/csv")})
@@ -132,7 +132,11 @@ def test_dataset_upload_validation_and_batch_predict(client):
     body = r.json()
     assert body["mapping"]["profile"] == "canonical" and body["n_rows"] == 2
     ds = body["id"]
+    assert client.post(f"/datasets/{ds}/activate").status_code == 403  # retraining disabled in tests
+    from backend.app import settings
+    monkeypatch.setattr(settings, "ALLOW_PIPELINE_RUN", True)
     assert client.post(f"/datasets/{ds}/activate").status_code == 422  # no labels -> not for training
+    monkeypatch.setattr(settings, "ALLOW_PIPELINE_RUN", False)
     res = client.post(f"/datasets/{ds}/batch-predict").json()
     assert res["predicted"] == 2
     assert client.get("/students/B2").json()["predictions"][0]["source"] == f"batch:{ds}"
@@ -162,3 +166,36 @@ def test_feast_online_retrieval(client):
 def test_clear_predictions_requires_confirmation(client):
     assert client.delete("/predictions").status_code == 400
     assert client.delete("/predictions", params={"confirm": True}).json()["deleted"] >= 1
+
+
+def test_student_ids_with_slashes_can_be_viewed_and_deleted(client):
+    """Regression: IDs like 'CS/2024/01' pass validation, so every student route must accept them."""
+    sid = "CS/2024/01"
+    assert client.post("/predict", json={**STUDENT, "student_id": sid}).status_code == 200
+    r = client.get(f"/students/{sid}")
+    assert r.status_code == 200 and r.json()["student_id"] == sid
+    assert client.delete(f"/students/{sid}").json()["deleted_student"] == sid
+    assert client.get(f"/students/{sid}").status_code == 404
+
+
+def test_predict_requires_every_input_the_model_uses(client):
+    """Regression: an empty request used to return a confident 'Pass' built from imputed medians."""
+    r = client.post("/predict", json={"student_id": "EMPTY-1", "student_name": "No Data"})
+    assert r.status_code == 422
+    used = set(client.get("/model/info").json()["features_used"])
+    assert {e["field"] for e in r.json()["errors"]} == used
+    # inputs the model does NOT use stay optional
+    only_used = {k: v for k, v in STUDENT.items() if k in used or k in ("student_id", "student_name")}
+    assert client.post("/predict", json={**only_used, "save_student": False}).status_code == 200
+
+
+def test_prediction_reports_threshold_and_out_of_range_inputs(client):
+    info = client.get("/model/info").json()
+    body = client.post("/predict", json={**STUDENT, "save_student": False}).json()
+    assert body["decision_threshold"] == info["decision_threshold"]
+    expected = "At Risk" if body["probability_at_risk"] >= body["decision_threshold"] else "Pass"
+    assert body["predicted_result"] == expected
+    if "attendance_pct" in info["features_used"]:
+        low = info["training_ranges"]["attendance_pct"]["min"] - 10
+        flagged = client.post("/predict", json={**STUDENT, "save_student": False, "attendance_pct": low}).json()
+        assert [x["feature"] for x in flagged["inputs_outside_training_range"]] == ["attendance_pct"]
