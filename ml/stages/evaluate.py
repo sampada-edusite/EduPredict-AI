@@ -44,14 +44,20 @@ def main() -> None:
 
         model = joblib.load(config.MODEL_FILE)
         proba = model.predict_proba(X)[:, 1]
-        final = metrics_for(y, proba, meta["decision_threshold"])
+        threshold = float(meta["decision_threshold"])
+        final = metrics_for(y, proba, threshold)
+        final["decision_threshold"] = threshold
         final["classification_report"] = classification_report(
-            y, (proba >= 0.5).astype(int), target_names=[NEGATIVE_CLASS, POSITIVE_CLASS], output_dict=True,
+            y, (proba >= threshold).astype(int), target_names=[NEGATIVE_CLASS, POSITIVE_CLASS], output_dict=True,
             zero_division=0)
+        # same model at the default 0.5 cut-off, so the effect of threshold tuning is visible
+        final["at_default_threshold_0_5"] = {k: v for k, v in metrics_for(y, proba, 0.5).items()
+                                             if k != "confusion_matrix"}
         final["test_rows"] = int(len(test))
         final["test_class_distribution"] = test[TARGET].value_counts().to_dict()
         majority = max(final["test_class_distribution"].values()) / len(test)
         final["baseline_majority_class_accuracy"] = float(majority)
+        log.info("Decision threshold (tuned on training out-of-fold predictions): %.2f", threshold)
         log.info("Final calibrated model (%s) on test: acc=%.3f prec=%.3f rec=%.3f f1=%.3f auc=%.3f brier=%.3f",
                  meta["model_name"], final["accuracy"], final["precision"], final["recall"], final["f1"],
                  final["roc_auc"], final["brier_score"])
@@ -87,6 +93,9 @@ def main() -> None:
         summary = {k: final[k] for k in ("accuracy", "precision", "recall", "f1", "roc_auc", "brier_score")}
         config.METRICS_FILE.write_text(json.dumps(summary, indent=2), encoding="utf-8", newline="\n")
         report = {"model_name": meta["model_name"], "final_model": final, "candidates": comparison,
+                  "candidates_note": "candidates are compared uncalibrated at a 0.5 cut-off on the test split, "
+                                     "for information only; selection used cross-validation on the training split",
+                  "selection_metric": meta.get("selection_metric"), "cv_scheme": meta.get("cv_scheme"),
                   "feature_importance": importance, "importance_method": "permutation importance on test split "
                   "(mean drop in ROC-AUC over 15 shuffles)", "calibration_curve": calibration}
         config.EVALUATION_REPORT.write_text(json.dumps(report, indent=2), encoding="utf-8", newline="\n")

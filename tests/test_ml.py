@@ -130,3 +130,68 @@ def test_mapping_info_is_json_serialisable():
     """Regression: has_target was a numpy bool for canonical datasets and broke the ingest report."""
     _, info = map_dataset(generate(n=60).drop(columns=["data_source"]), "canonical")
     assert json.loads(json.dumps(info))["has_target"] is True
+
+
+# ---------------------------------------------------------------- model-quality safeguards
+def test_feature_engineer_clips_inputs_to_training_range():
+    """The model must never extrapolate beyond the values it was trained on."""
+    train = pd.DataFrame({"attendance_pct": [60.0, 80.0, 100.0], "previous_marks": [20.0, 50.0, 90.0]})
+    fe = FeatureEngineer(list(train.columns), engineered=[]).fit(train)
+    out = fe.transform(pd.DataFrame({"attendance_pct": [5.0, 70.0], "previous_marks": [100.0, np.nan]}))
+    assert list(out["attendance_pct"]) == [60.0, 70.0]          # 5 % is raised to the training minimum
+    assert out.loc[0, "previous_marks"] == 90.0                 # 100 is lowered to the training maximum
+    assert np.isnan(out.loc[1, "previous_marks"])               # missing stays missing (imputed later)
+
+
+def test_low_support_flags_are_not_created():
+    from ml.features import supported_engineered
+    few_low = pd.DataFrame({"attendance_pct": [70.0, 72.0] + [90.0] * 100})
+    keep, dropped = supported_engineered(["attendance_pct"], few_low, min_support=20)
+    assert "low_attendance_flag" not in keep and "low_attendance_flag" in dropped
+    many_low = pd.DataFrame({"attendance_pct": [70.0] * 30 + [90.0] * 70})
+    keep, _ = supported_engineered(["attendance_pct"], many_low, min_support=20)
+    assert "low_attendance_flag" in keep
+
+
+def test_repeated_cv_splits_are_grouped_and_distinct():
+    from ml.stages.train import cv_splits
+    df = generate(n=200).drop(columns=["data_source"]).drop_duplicates("student_id")
+    y = (df[TARGET] == POSITIVE_CLASS).astype(int).values
+    groups = np.repeat(np.arange(len(df) // 2 + 1), 2)[: len(df)]
+    splits = cv_splits(df, y, groups, folds=5, seed=42, repeats=3)
+    assert len(splits) == 15
+    for tr, va in splits:
+        assert not set(groups[tr]) & set(groups[va])              # a student never on both sides
+    assert not np.array_equal(splits[0][1], splits[5][1])         # repeats use different shuffles
+
+
+@needs_pipeline
+def test_decision_threshold_was_tuned_on_training_data_only():
+    meta = json.loads(config.METADATA_FILE.read_text(encoding="utf-8"))
+    t = meta["decision_threshold"]
+    assert 0.0 < t < 1.0
+    assert meta["threshold_tuning"]["threshold"] == t
+    assert "out-of-fold" in meta["threshold_tuning"]["method"]
+    assert "training" in meta["threshold_tuning"]["method"]
+
+
+@needs_pipeline
+def test_trained_model_risk_moves_in_the_expected_direction():
+    """Sanity check: better marks or attendance must never raise the predicted risk."""
+    import joblib
+    meta = json.loads(config.METADATA_FILE.read_text(encoding="utf-8"))
+    model = joblib.load(config.MODEL_FILE)
+    base = {f: None for f in meta["features_used"]}
+    base.update({k: v for k, v in {"attendance_pct": 85.0, "previous_marks": 55.0,
+                                   "extracurricular_level": "Low"}.items() if k in base})
+
+    def risk(**change):
+        row = pd.DataFrame([{**base, **change}])[meta["features_used"]]
+        return model.predict_proba(row)[0, 1]
+
+    if "previous_marks" in base:
+        marks = [risk(previous_marks=m) for m in (10, 30, 50, 70, 90)]
+        assert all(a >= b for a, b in zip(marks, marks[1:])), marks
+    if "attendance_pct" in base:
+        att = [risk(attendance_pct=a) for a in (60, 70, 80, 90, 100)]
+        assert all(a >= b for a, b in zip(att, att[1:])), att
